@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "postinstall": "prisma skills sync || exit 0"
+    "postinstall": "prisma skills sync || exit 0",
+    "db:seed:police": "tsx --env-file=.env prisma/seed-police-exam.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
@@ -19,15 +20,19 @@
     "antd": "^6.6.2",
     "next": "16.3.4",
     "next-intl": "^4.14.2",
+    "nodemailer": "^10.6.3",
     "pg": "^8.23.0",
     "prisma": "^7.10.0",
     "react": "19.2.8",
     "react-dom": "19.2.8",
+    "read-excel-file": "^9.3.20",
+    "unpdf": "^2.2.3",
     "zod": "^4.5.4"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
+    "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",

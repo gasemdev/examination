@@ -4,11 +4,9 @@ import { useEffect, useState } from "react";
 
 import { getAttempt } from "@/modules/exam/services/exam.service";
 import type { Attempt } from "@/modules/exam/types/exam.types";
-import { getAnswersByQuestion } from "@/modules/exam/utils/exam.utils";
 
 export function useExam(attemptId: number) {
   const [attempt, setAttempt] = useState<Attempt | null>(null);
-  const [answers, setAnswers] = useState<Record<number, number>>({});
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -18,10 +16,7 @@ export function useExam(attemptId: number) {
 
     getAttempt(attemptId)
       .then((data) => {
-        if (!isMounted) return;
-
-        setAttempt(data);
-        setAnswers(getAnswersByQuestion(data.answers));
+        if (isMounted) setAttempt(data);
       })
       .catch((error) => {
         console.error(error);
@@ -35,5 +30,5 @@ export function useExam(attemptId: number) {
     };
   }, [attemptId]);
 
-  return { attempt, answers, setAnswers, loading };
+  return { attempt, loading };
 }

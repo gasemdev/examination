@@ -1,9 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
+import { KeyOutlined } from "@ant-design/icons";
 import { usePathname, useRouter } from "next/navigation";
 
 import { useAuth } from "@/auth/useAuth";
+import { PasswordDialog } from "@/components/layout/PasswordDialog";
 
 function getLoginPath(pathname: string) {
   const locale = pathname.match(/^\/(th|en)(?=\/|$)/)?.[1];
@@ -12,9 +15,11 @@ function getLoginPath(pathname: string) {
 
 export function UserMenu() {
   const { user, loading, logout } = useAuth();
+  const t = useTranslations("common");
   const router = useRouter();
   const pathname = usePathname();
   const [loggingOut, setLoggingOut] = useState(false);
+  const [passwordOpen, setPasswordOpen] = useState(false);
 
   if (!user) return null;
 
@@ -39,14 +44,19 @@ export function UserMenu() {
       <div className="hidden text-right sm:block">
         <p className="text-xs font-semibold text-white">{user.name}</p>
         <p className="text-[10px] text-[var(--muted)]">{user.email}</p>
+        {/* บัญชีทดลองใช้ร่วมกัน จึงไม่มีเมนูรหัสผ่าน */}
+        {user.isDemo ? <p className="text-[10px] font-semibold text-[var(--warning)]">{t("demoAccount")}</p> : <button type="button" onClick={() => setPasswordOpen(true)} className="text-[10px] font-semibold text-[var(--primary-bright)] hover:underline">{user.hasPassword === false ? t("setPassword") : t("changePassword")}</button>}
       </div>
+      {/* จอเล็กซ่อนชื่อ/อีเมล จึงมีปุ่มไอคอนสำหรับเปิดหน้าต่างรหัสผ่านแทน */}
+      {!user.isDemo && <button type="button" onClick={() => setPasswordOpen(true)} aria-label={user.hasPassword === false ? t("setPassword") : t("changePassword")} title={user.hasPassword === false ? t("setPassword") : t("changePassword")} className="grid size-9 place-items-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-white sm:hidden"><KeyOutlined /></button>}
+      {passwordOpen && <PasswordDialog onClose={() => setPasswordOpen(false)} />}
       <button
         type="button"
         onClick={handleLogout}
         disabled={loggingOut || loading}
-        className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-xs font-semibold text-white transition hover:border-[var(--primary-bright)] disabled:cursor-not-allowed disabled:opacity-60"
+        className="whitespace-nowrap rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs font-semibold sm:px-4 text-white transition hover:border-[var(--primary-bright)] disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {loggingOut ? "กำลังออกจากระบบ..." : "ออกจากระบบ"}
+        {loggingOut ? t("loggingOut") : t("logout")}
       </button>
     </div>
   );

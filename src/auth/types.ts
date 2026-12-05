@@ -4,6 +4,8 @@ export type AuthUser = {
   username?: string | null;
   name: string;
   roles: string[];
+  hasPassword?: boolean;
+  isDemo?: boolean;
 };
 
 export type AuthContextValue = {

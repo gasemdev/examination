@@ -17,7 +17,14 @@ export type AuthUser = {
   username: string | null;
   name: string;
   roles: string[];
+  /** false = บัญชีจาก Google ที่ยังไม่ตั้งรหัสผ่าน */
+  hasPassword: boolean;
+  /** บัญชีนักเรียนทดลอง (ใช้ร่วมกันหลายคน จึงเปลี่ยนรหัสผ่านไม่ได้) */
+  isDemo: boolean;
 };
+
+/** บัญชีนักเรียนทดลองจาก prisma/seed.ts (ปุ่ม "ทดลองใช้งาน" บนหน้าเข้าสู่ระบบ) */
+export const DEMO_EMAIL = "student@example.com";
 
 export function toAuthUser(user: {
   id: number;
@@ -25,6 +32,7 @@ export function toAuthUser(user: {
   username: string | null;
   name: string | null;
   role: string;
+  passwordHash: string | null;
 }): AuthUser {
   return {
     id: user.id,
@@ -32,6 +40,8 @@ export function toAuthUser(user: {
     username: user.username,
     name: user.name ?? user.username ?? user.email,
     roles: [user.role],
+    hasPassword: user.passwordHash !== null,
+    isDemo: user.email === DEMO_EMAIL,
   };
 }
 
@@ -40,7 +50,8 @@ export async function hashPassword(password: string, salt = randomBytes(16).toSt
   return `${salt}:${derivedKey.toString("hex")}`;
 }
 
-export async function verifyPassword(password: string, storedHash: string) {
+export async function verifyPassword(password: string, storedHash: string | null) {
+  if (!storedHash) return false;
   const [salt, key] = storedHash.split(":");
   if (!salt || !key) return false;
 
@@ -49,7 +60,7 @@ export async function verifyPassword(password: string, storedHash: string) {
   return storedKey.length === derivedKey.length && timingSafeEqual(storedKey, derivedKey);
 }
 
-function hashToken(token: string) {
+export function hashToken(token: string) {
   return createHash("sha256").update(token).digest("hex");
 }
 
@@ -83,7 +94,8 @@ export async function getSessionUser() {
     include: { user: true },
   });
   if (!session) return null;
-  if (session.expiresAt <= new Date()) {
+  // หมดอายุ บัญชีถูกลบแล้ว (soft delete) หรือยังไม่ได้รับอนุมัติ
+  if (session.expiresAt <= new Date() || session.user.deletedAt || !session.user.approvedAt) {
     await prisma.session.delete({ where: { id: session.id } });
     return null;
   }
@@ -106,4 +118,12 @@ export async function refreshSession() {
   await clearSession();
   await createSession(current.user.id);
   return current.user;
+}
+
+/** ใช้ใน API ของแอดมิน: คืน user ถ้าเป็น ADMIN ไม่งั้นคืน status ที่ควรตอบ (401/403) */
+export async function getAdminUser(): Promise<{ user: AuthUser } | { status: 401 | 403 }> {
+  const current = await getSessionUser();
+  if (!current) return { status: 401 };
+  if (!current.user.roles.includes("ADMIN")) return { status: 403 };
+  return { user: current.user };
 }

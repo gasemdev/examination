@@ -3,6 +3,7 @@
 import { createContext, useCallback, useEffect, useMemo, useState } from "react";
 
 import * as authService from "@/services/auth";
+import { SESSION_EXPIRED_EVENT } from "@/services/http";
 import type { AuthContextValue, AuthUser } from "@/auth/types";
 
 export const AuthContext = createContext<AuthContextValue | null>(null);
@@ -40,6 +41,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     void Promise.resolve().then(fetchMe);
   }, [fetchMe]);
+
+  // session หมดอายุระหว่างใช้งาน (API ตอบ 401): ล้างผู้ใช้ให้ PortalGuard พาไปเข้าสู่ระบบแล้วกลับมาหน้าเดิม
+  useEffect(() => {
+    const expire = () => setUser(null);
+    window.addEventListener(SESSION_EXPIRED_EVENT, expire);
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, expire);
+  }, []);
 
   const value = useMemo(
     () => ({ user, loading, initialized, setUser, fetchMe, logout }),

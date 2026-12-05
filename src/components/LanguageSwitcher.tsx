@@ -1,5 +1,6 @@
 "use client";
 
+import { DownOutlined } from "@ant-design/icons";
 import { useLocale } from "next-intl";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
@@ -19,17 +20,19 @@ export function LanguageSwitcher() {
   }
 
   return (
-    <label className="flex items-center gap-2 text-xs text-[var(--muted)]">
+    <label className="relative flex items-center text-xs text-[var(--muted)]">
       <span className="sr-only">Language</span>
+      {/* ซ่อนลูกศรของเบราว์เซอร์ (ชิดขอบเกินไป) แล้ววาดลูกศรเองโดยเว้นระยะจากขอบ */}
       <select
         value={locale}
         onChange={(event) => changeLocale(event.target.value)}
-        className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 py-1.5 text-white outline-none"
+        className="appearance-none rounded-lg border border-[var(--border)] bg-[var(--surface)] py-1.5 pl-2.5 pr-7 text-[var(--foreground)] outline-none transition hover:border-[var(--primary-bright)] focus-visible:border-[var(--primary-bright)]"
       >
         {routing.locales.map((item) => (
           <option key={item} value={item}>{item.toUpperCase()}</option>
         ))}
       </select>
+      <DownOutlined aria-hidden className="pointer-events-none absolute right-2.5 text-[9px] text-[var(--muted)]" />
     </label>
   );
 }

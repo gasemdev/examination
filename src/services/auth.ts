@@ -21,3 +21,38 @@ export function logout() {
 export function refresh() {
   return http<AuthResponse>("/api/auth/refresh", { method: "POST" });
 }
+
+export type RegisterInput = { name: string; email: string; username: string; password: string };
+
+export function register(input: RegisterInput) {
+  return http<{ pending: true }>("/api/auth/register", { method: "POST", body: JSON.stringify(input) });
+}
+
+/** ลิงก์เข้าสู่ระบบ / สมัครด้วย Google (เป็นการเปลี่ยนหน้า ไม่ใช่ fetch) */
+export function googleLoginUrl(locale: string, next?: string | null) {
+  const params = new URLSearchParams({ locale });
+  if (next) params.set("next", next);
+  return `/api/auth/google?${params}`;
+}
+
+export function forgotPassword(email: string, locale: string) {
+  return http<{ success: true }>("/api/auth/forgot-password", { method: "POST", body: JSON.stringify({ email, locale }) });
+}
+
+export function checkResetToken(token: string) {
+  return http<{ valid: boolean; email: string | null }>(`/api/auth/reset-password?token=${encodeURIComponent(token)}`);
+}
+
+export function resetPassword(token: string, password: string) {
+  return http<AuthResponse | { pending: true }>("/api/auth/reset-password", { method: "POST", body: JSON.stringify({ token, password }) });
+}
+
+/** ตั้ง/เปลี่ยนรหัสผ่านของตัวเอง (บัญชีจาก Google ที่ยังไม่มีรหัสผ่านไม่ต้องส่ง currentPassword) */
+export function changePassword(currentPassword: string, newPassword: string) {
+  return http<AuthResponse>("/api/auth/password", { method: "POST", body: JSON.stringify({ currentPassword, newPassword }) });
+}
+
+/** เข้าใช้ด้วยบัญชีนักเรียนทดลอง */
+export function demoLogin() {
+  return http<AuthResponse>("/api/auth/demo", { method: "POST" });
+}
