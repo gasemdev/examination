@@ -20,6 +20,8 @@ type User = {
   /** แอดมินกดไม่อนุมัติ: ยังแสดงในรายการ เข้าสู่ระบบไม่ได้ (เปลี่ยนเป็นอนุมัติ หรือลบได้) */
   rejected: boolean;
   viaGoogle: boolean; hasPassword: boolean; isDemo: boolean;
+  /** บัญชีทดลองที่ขอสมัครเป็นนักเรียนจริง ต้องอนุมัติก่อน demoExpiresAt */
+  demoUpgrade: boolean; demoExpiresAt: string | null;
   /** จำกัดชุดข้อสอบ: ทำได้เฉพาะ examIds */
   examAccessRestricted: boolean; examIds: number[];
 };
@@ -108,6 +110,7 @@ export function AdminUsers({ role }: { role: Role }) {
                       {user.pending ? <Chip tone="warning">{t("users.pending")}</Chip> : null}
                       {user.rejected ? <Chip tone="danger">✕ {t("users.rejectedStatus")}</Chip> : null}
                       {user.isDemo ? <Chip tone="primary">{t("users.demo")}</Chip> : null}
+                      {user.demoUpgrade && user.demoExpiresAt ? <Chip tone="primary">{t("users.demoUpgrade", { date: formatDate(user.demoExpiresAt, locale) })}</Chip> : null}
                       {user.viaGoogle ? <Chip>Google{user.hasPassword ? "" : ` · ${t("users.noPassword")}`}</Chip> : null}
                       {user.examAccessRestricted ? <Chip tone="danger">{t("users.restrictedSets", { count: user.examIds.length })}</Chip> : null}
                     </div>

@@ -7,6 +7,7 @@ import { usePathname, useRouter } from "next/navigation";
 
 import { useAuth } from "@/auth/useAuth";
 import { PasswordDialog } from "@/components/layout/PasswordDialog";
+import { DemoUpgradeDialog } from "@/components/layout/DemoUpgradeDialog";
 import { localizedName } from "@/lib/display-name";
 
 function getLoginPath(pathname: string) {
@@ -17,11 +18,13 @@ function getLoginPath(pathname: string) {
 export function UserMenu() {
   const { user, loading, logout } = useAuth();
   const t = useTranslations("common");
+  const tUpgrade = useTranslations("demoUpgrade");
   const locale = useLocale();
   const router = useRouter();
   const pathname = usePathname();
   const [loggingOut, setLoggingOut] = useState(false);
   const [passwordOpen, setPasswordOpen] = useState(false);
+  const [upgradeOpen, setUpgradeOpen] = useState(false);
 
   if (!user) return null;
 
@@ -45,13 +48,15 @@ export function UserMenu() {
     <div className="flex items-center gap-3">
       <div className="hidden text-right sm:block">
         <p className="text-xs font-semibold text-white">{localizedName(user, locale) ?? user.email}</p>
-        <p className="text-[10px] text-[var(--muted)]">{user.email}</p>
-        {/* บัญชีทดลองใช้ร่วมกัน จึงไม่มีเมนูรหัสผ่าน */}
-        {user.isDemo ? <p className="text-[10px] font-semibold text-[var(--warning)]">{t("demoAccount")}</p> : <button type="button" onClick={() => setPasswordOpen(true)} className="text-[10px] font-semibold text-[var(--primary-bright)] hover:underline">{user.hasPassword === false ? t("setPassword") : t("changePassword")}</button>}
+        {/* บัญชีทดลองที่ยังไม่ขอสมัครมีแค่อีเมลชั่วคราว (.invalid) ไม่ต้องแสดง */}
+        {user.demoExpiresAt && !user.demoUpgradePending ? null : <p className="text-[10px] text-[var(--muted)]">{user.email}</p>}
+        {/* บัญชีทดลองไม่มีเมนูรหัสผ่าน แต่บัญชีทดลองชั่วคราวสมัครเป็นนักเรียนจริงได้ */}
+        {user.isDemo ? <p className="text-[10px] font-semibold text-[var(--warning)]">{t("demoAccount")}{user.demoExpiresAt ? <> · <button type="button" onClick={() => setUpgradeOpen(true)} className="text-[var(--primary-bright)] hover:underline">{tUpgrade("cta")}</button></> : null}</p> : <button type="button" onClick={() => setPasswordOpen(true)} className="text-[10px] font-semibold text-[var(--primary-bright)] hover:underline">{user.hasPassword === false ? t("setPassword") : t("changePassword")}</button>}
       </div>
       {/* จอเล็กซ่อนชื่อ/อีเมล จึงมีปุ่มไอคอนสำหรับเปิดหน้าต่างรหัสผ่านแทน */}
       {!user.isDemo && <button type="button" onClick={() => setPasswordOpen(true)} aria-label={user.hasPassword === false ? t("setPassword") : t("changePassword")} title={user.hasPassword === false ? t("setPassword") : t("changePassword")} className="grid size-9 place-items-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-white sm:hidden"><KeyOutlined /></button>}
       {passwordOpen && <PasswordDialog onClose={() => setPasswordOpen(false)} />}
+      {upgradeOpen && <DemoUpgradeDialog onClose={() => setUpgradeOpen(false)} />}
       <button
         type="button"
         onClick={handleLogout}

@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { EXAM_BLUEPRINT, EXAM_BLUEPRINT_TOTAL } from "@/lib/exam-blueprint";
 import { prisma } from "@/lib/prisma";
 import { getExamSchedule } from "@/lib/activity";
+import { REAL_USER } from "@/lib/demo";
 
 /**
  * ตัวเลขรวมของระบบสำหรับหน้า login (ไม่ต้องล็อกอิน)
@@ -11,7 +12,8 @@ import { getExamSchedule } from "@/lib/activity";
 export async function GET() {
   try {
     const [users, examSets, subjects, completedRounds, submittedAnswers, reference, examSchedule] = await Promise.all([
-      prisma.user.count({ where: { deletedAt: null } }),
+      // นักเรียนที่ใช้งานได้จริง: ไม่นับแอดมิน บัญชีทดลอง และบัญชีที่รออนุมัติ/ไม่อนุมัติ
+      prisma.user.count({ where: { deletedAt: null, role: "STUDENT", approvedAt: { not: null }, ...REAL_USER } }),
       prisma.exam.count({ where: { deletedAt: null, questions: { some: { question: { deletedAt: null } } } } }),
       prisma.subject.count({ where: { deletedAt: null, questions: { some: { isActive: true, deletedAt: null, exams: { some: { exam: { deletedAt: null } } } } } } }),
       prisma.examAttempt.count({ where: { completedAt: { not: null } } }),

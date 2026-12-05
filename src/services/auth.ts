@@ -56,3 +56,10 @@ export function changePassword(currentPassword: string, newPassword: string) {
 export function demoLogin() {
   return http<AuthResponse>("/api/auth/demo", { method: "POST" });
 }
+
+export type DemoUpgradeInput = { name: string; nameEn?: string; email: string; password: string };
+
+/** บัญชีทดลองขอสมัครเป็นนักเรียนจริง (เก็บผลสอบเดิม รอแอดมินอนุมัติ) */
+export function requestDemoUpgrade(input: DemoUpgradeInput) {
+  return http<AuthResponse>("/api/auth/demo/upgrade", { method: "POST", body: JSON.stringify(input) });
+}

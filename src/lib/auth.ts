@@ -21,11 +21,15 @@ export type AuthUser = {
   roles: string[];
   /** false = บัญชีจาก Google ที่ยังไม่ตั้งรหัสผ่าน */
   hasPassword: boolean;
-  /** บัญชีนักเรียนทดลอง (ใช้ร่วมกันหลายคน จึงเปลี่ยนรหัสผ่านไม่ได้) */
+  /** บัญชีนักเรียนทดลอง (ชั่วคราว หรือบัญชีแม่แบบ) เปลี่ยนรหัสผ่านไม่ได้ */
   isDemo: boolean;
+  /** บัญชีทดลองชั่วคราว: วันหมดอายุ (ISO) null = ไม่ใช่บัญชีทดลองชั่วคราว */
+  demoExpiresAt: string | null;
+  /** บัญชีทดลองที่ส่งคำขอสมัครเป็นนักเรียนจริงแล้ว รอแอดมินอนุมัติ */
+  demoUpgradePending: boolean;
 };
 
-/** บัญชีนักเรียนทดลองจาก prisma/seed.ts (ปุ่ม "ทดลองใช้งาน" บนหน้าเข้าสู่ระบบ) */
+/** บัญชีแม่แบบของบัญชีทดลองจาก prisma/seed.ts: บัญชีทดลองที่สร้างใหม่ได้สิทธิ์ชุดข้อสอบตามบัญชีนี้ */
 export const DEMO_EMAIL = "student@example.com";
 
 export function toAuthUser(user: {
@@ -36,6 +40,8 @@ export function toAuthUser(user: {
   nameEn?: string | null;
   role: string;
   passwordHash: string | null;
+  demoExpiresAt?: Date | null;
+  demoUpgradeAt?: Date | null;
 }): AuthUser {
   return {
     id: user.id,
@@ -45,7 +51,9 @@ export function toAuthUser(user: {
     nameEn: user.nameEn ?? null,
     roles: [user.role],
     hasPassword: user.passwordHash !== null,
-    isDemo: user.email === DEMO_EMAIL,
+    isDemo: user.email === DEMO_EMAIL || Boolean(user.demoExpiresAt),
+    demoExpiresAt: user.demoExpiresAt?.toISOString() ?? null,
+    demoUpgradePending: Boolean(user.demoExpiresAt && user.demoUpgradeAt),
   };
 }
 
@@ -98,8 +106,9 @@ export async function getSessionUser() {
     include: { user: true },
   });
   if (!session) return null;
-  // หมดอายุ บัญชีถูกลบแล้ว (soft delete) หรือยังไม่ได้รับอนุมัติ
-  if (session.expiresAt <= new Date() || session.user.deletedAt || !session.user.approvedAt) {
+  // หมดอายุ บัญชีถูกลบแล้ว (soft delete) ยังไม่ได้รับอนุมัติ หรือบัญชีทดลองหมดอายุ (รอลบ)
+  const now = new Date();
+  if (session.expiresAt <= now || session.user.deletedAt || !session.user.approvedAt || (session.user.demoExpiresAt && session.user.demoExpiresAt <= now)) {
     await prisma.session.delete({ where: { id: session.id } });
     return null;
   }

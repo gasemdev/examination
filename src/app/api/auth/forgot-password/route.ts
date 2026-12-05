@@ -37,7 +37,7 @@ export async function POST(request: Request) {
 
   try {
     const user = await prisma.user.findFirst({ where: { email, deletedAt: null } });
-    if (user && user.email !== DEMO_EMAIL) {
+    if (user && user.email !== DEMO_EMAIL && !user.demoExpiresAt) {
       // กดซ้ำถี่ ๆ ไม่ส่งอีเมลใหม่
       const recent = await prisma.passwordResetToken.findFirst({ where: { userId: user.id, createdAt: { gt: new Date(Date.now() - RESEND_SECONDS * 1000) } } });
       if (!recent) {

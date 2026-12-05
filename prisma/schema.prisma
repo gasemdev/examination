@@ -63,9 +63,18 @@ model User {
   /// true = ทำได้เฉพาะชุดใน examAccess (แอดมินกำหนด) / false = ทำได้ทุกชุด
   examAccessRestricted Boolean              @default(false)
   examAccess           UserExamAccess[]
+  /// บัญชีนักเรียนทดลองชั่วคราว (ปุ่ม "ทดลองใช้งาน" สร้างให้คนละบัญชี): เวลาหมดอายุ ครบแล้วลบบัญชีและผลสอบทั้งหมด
+  /// null = บัญชีปกติ (ไม่นับบัญชีทดลองในจำนวนผู้ใช้)
+  demoExpiresAt        DateTime?
+  /// hash ของกุญแจในคุกกี้ examio_demo ใช้กลับเข้าบัญชีทดลองเดิมจากเครื่องเดิมได้จนหมดอายุ
+  demoKeyHash          String?              @unique
+  /// บัญชีทดลองขอสมัครเป็นนักเรียนจริงแล้ว (ชื่อ/อีเมล/รหัสผ่านใหม่อยู่ในบัญชีนี้) รอแอดมินอนุมัติ
+  /// อนุมัติก่อนหมดอายุ = เป็นนักเรียนปกติพร้อมผลสอบเดิม / ไม่ทันหมดอายุ = ลบเหมือนบัญชีทดลองทั่วไป
+  demoUpgradeAt        DateTime?
 
   @@index([role])
   @@index([deletedAt])
+  @@index([demoExpiresAt])
 }
 
 model Session {

@@ -19,6 +19,12 @@ import { homePath } from "@/components/layout/PortalGuard";
 import { ExamCountdownCard } from "@/components/ui/ExamCountdownCard";
 import { EXAM_SCHEDULE, groupExamSchedule, type ExamSchedule } from "@/config/exam-schedule";
 
+/** ปีปัจจุบันตามเวลาไทย: ภาษาไทยเป็น พ.ศ. ภาษาอังกฤษเป็น ค.ศ. (ป้าย "ติวเข้มปี ..." เปลี่ยนเองทุกปี) */
+function currentYear(locale: string) {
+  const year = Number(new Date().toLocaleDateString("en-US", { year: "numeric", timeZone: "Asia/Bangkok" }));
+  return locale === "th" ? year + 543 : year;
+}
+
 export default function LoginPage() {
   return (
     <Suspense fallback={<main className="app-shell min-h-screen" />}>
@@ -246,7 +252,7 @@ function LoginContent() {
 
       <section className="relative mx-auto flex max-w-[680px] flex-col items-center px-5 pb-8 pt-10 text-center md:pt-11">
         <div className="absolute left-1/2 top-0 -z-0 h-64 w-[min(70vw,38rem)] -translate-x-1/2 rounded-full bg-[rgba(92,76,221,0.08)] blur-3xl" />
-        <span className="relative rounded-full border border-[rgba(126,114,255,0.4)] bg-[rgba(102,88,232,0.1)] px-4 py-1.5 text-[11px] font-semibold text-[#bdb8ff]">{landing("badge")}</span>
+        <span className="landing-badge relative rounded-full border border-[rgba(126,114,255,0.4)] bg-[rgba(102,88,232,0.1)] px-4 py-1.5 text-[11px] font-semibold text-[#bdb8ff]">{landing("badge", { year: currentYear(locale) })}</span>
         <h1 className="relative mt-5 max-w-[600px] text-3xl font-extrabold leading-[1.18] tracking-tight text-[var(--foreground)] md:text-[38px]">{landing("headlineBefore")} <span className="text-[#6557eb]">{landing("headlineAccent")}</span><br />{landing("headlineAfter")}</h1>
         <p className="relative mt-4 max-w-[520px] whitespace-pre-line text-[11px] leading-5 text-[var(--muted)] md:text-xs">{landing("description")}</p>
         <p className="relative mt-3 text-[11px] font-semibold text-[var(--warning)]">{landing("savedNotice")}</p>

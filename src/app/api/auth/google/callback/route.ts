@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
 import { prisma } from "@/lib/prisma";
-import { createSession } from "@/lib/auth";
+import { createSession, getSessionUser } from "@/lib/auth";
 import { GOOGLE_STATE_COOKIE, appOrigin, fetchGoogleProfile, googleConfigured, type GoogleState } from "@/lib/google-oauth";
 
 /**
@@ -29,6 +29,7 @@ export async function GET(request: Request) {
   try {
     const profile = await fetchGoogleProfile(request, code);
     if (!profile.emailVerified) return fail("google_failed");
+    if (stored.upgrade) return upgradeDemo(request, locale, profile);
 
     let user = await prisma.user.findUnique({ where: { googleId: profile.sub } });
     if (!user) {
@@ -54,11 +55,28 @@ export async function GET(request: Request) {
   }
 }
 
+/**
+ * บัญชีทดลองที่เข้าอยู่ขอสมัครเป็นนักเรียนจริงด้วย Google: ผูกบัญชี Google กับบัญชีทดลองเดิม (ผลสอบอยู่ครบ)
+ * แล้วรอแอดมินอนุมัติ ระหว่างรอยังใช้เป็นบัญชีทดลองได้ตามเดิม
+ */
+async function upgradeDemo(request: Request, locale: string, profile: { sub: string; email: string; name: string | null }) {
+  const home = `${appOrigin(request)}/${locale}`;
+  const current = await getSessionUser();
+  if (!current?.user.demoExpiresAt) return NextResponse.redirect(`${appOrigin(request)}/${locale}/login?mode=form&error=google_failed`);
+  const taken = await prisma.user.findFirst({ where: { id: { not: current.user.id }, OR: [{ googleId: profile.sub }, { email: profile.email }] }, select: { id: true } });
+  if (taken) return NextResponse.redirect(`${home}?upgrade=emailTaken`);
+  await prisma.user.update({
+    where: { id: current.user.id },
+    data: { email: profile.email, googleId: profile.sub, ...(profile.name ? { name: profile.name, nameEn: null } : {}), demoUpgradeAt: new Date() },
+  });
+  return NextResponse.redirect(`${home}?upgrade=sent`);
+}
+
 function parseState(value: string | undefined): GoogleState | null {
   if (!value) return null;
   try {
     const parsed = JSON.parse(value) as GoogleState;
-    return typeof parsed.state === "string" ? { state: parsed.state, locale: parsed.locale === "en" ? "en" : "th", next: parsed.next ?? null } : null;
+    return typeof parsed.state === "string" ? { state: parsed.state, locale: parsed.locale === "en" ? "en" : "th", next: parsed.next ?? null, upgrade: parsed.upgrade === true } : null;
   } catch {
     return null;
   }

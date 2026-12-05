@@ -16,6 +16,9 @@ import { ScoreTrendCard } from "@/modules/dashboard/components/ScoreTrendCard";
 import { LatestResultCard } from "@/modules/dashboard/components/LatestResultCard";
 import type { DashboardData, ExamTrack } from "@/modules/dashboard/types/dashboard.types";
 import { EXAM_BLUEPRINT_TOTAL } from "@/lib/exam-blueprint";
+import { useLocationHash } from "@/modules/dashboard/hooks/useLocationHash";
+import { DemoBanner } from "@/modules/dashboard/components/DemoBanner";
+import { ActivityBoard } from "@/modules/dashboard/components/ActivityBoard";
 
 /** id สมมติของ "ข้อสอบเสมือนจริง · สุ่มจากทุกชุด" ใน modal (ไม่ใช่ชุดในฐานข้อมูล) */
 const RANDOM_EXAM_ID = -1;
@@ -37,6 +40,18 @@ export default function Home() {
 	const router = useRouter();
 	const t = useTranslations("dashboard");
 	const [dashboard, setDashboard] = useState<DashboardData | null>(null);
+	// เมนู "ชุดข้อสอบ" (#exams) แสดงเฉพาะรายการชุดข้อสอบ ไม่มี hash = ภาพรวมทั้งหน้า
+	const hash = useLocationHash();
+	const examsView = hash === "exams";
+	// เมนู "กิจกรรม" (#activity) แสดงอันดับ ภารกิจ เหรียญ และยศ
+	const activityView = hash === "activity";
+	const overviewView = !examsView && !activityView;
+	const dashboardLoaded = dashboard !== null;
+	// สลับเมนูแล้วกลับขึ้นบนสุดของหน้า
+	useEffect(() => {
+		if (!dashboardLoaded) return;
+		window.scrollTo({ top: 0 });
+	}, [hash, dashboardLoaded]);
 	const [dashboardError, setDashboardError] = useState(false);
 	const [examFilter, setExamFilter] = useState("all");
 	const [trackFilter, setTrackFilterState] = useState<ExamTrack>(() => {
@@ -259,6 +274,8 @@ export default function Home() {
 			<div className="app-shell">
 				<DashboardHeader />
 				<main className="mx-auto w-full max-w-[1225px] space-y-6 px-5 py-8 md:px-8 md:py-10">
+					<DemoBanner />
+					{overviewView ? <>
 					<DashboardHero name={localizedName(dashboard.user, locale)} onStartExam={openRandomExam} examTrack={trackFilter} examSchedule={dashboard.examSchedule} latestScore={dashboard.stats.latestScore} streakDays={dashboard.stats.streakDays} />
 					<section className="grid gap-4 lg:grid-cols-[1.55fr_0.85fr]">
 						<div className="space-y-4">{pausedExam ? <section className="flex flex-col gap-4 rounded-[18px] border-2 border-[#a83d0f] bg-[#180c0b] p-6 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0"><p className="truncate text-base font-bold">🏫 {t("pausedExamTitle", { title: pausedExam.title })}</p><p className="mt-2 text-sm text-[var(--muted)]">{t("pausedExamDescription")}</p></div><div className="flex shrink-0 gap-2"><button type="button" onClick={discardPausedExam} className="rounded-xl border border-[var(--border)] px-4 py-3 text-sm font-semibold">{t("discardPausedExam")}</button><button type="button" onClick={continuePausedExam} className="rounded-xl bg-[#f28a18] px-5 py-3 text-sm font-bold text-[#241a0a]">{t("continuePausedExam")} →</button></div></section> : null}<section className="app-panel flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between"><div><p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--primary-bright)]">Daily challenge</p><h2 className="mt-1 font-bold">{t("dailyChallenge")}</h2><p className="mt-1 text-xs text-[var(--muted)]">{t("dailyDescription")}</p></div><button type="button" onClick={() => void startDaily()} disabled={startingDaily} className="shrink-0 rounded-lg bg-[var(--primary)] px-5 py-2.5 text-center text-xs font-semibold text-white transition hover:bg-[var(--primary-bright)] disabled:cursor-wait disabled:opacity-60">{startingDaily ? t("startingPractice") : `${t("startChallenge")} →`}</button></section><DashboardMetrics stats={dashboard.stats} /></div>
@@ -283,6 +300,9 @@ export default function Home() {
 						<div className="app-panel p-6"><div className="flex items-start justify-between"><div><h2 className="font-bold">{t("nextGoal")}</h2><p className="mt-1 text-xs text-[var(--muted)]">{t("weeklyTarget")}</p></div><span className="text-xs text-[var(--muted)]">{dashboard.stats.completedThisWeek}/{dashboard.stats.weeklyGoal}</span></div><p className="mt-6 text-sm font-semibold">{t("nextGoalText", { count: dashboard.stats.weeklyGoal })}</p><div className="mt-3 h-2 overflow-hidden rounded-full bg-[var(--tile-background)]"><div className="h-full rounded-full bg-[var(--success)]" style={{ width: `${dashboard.stats.weeklyProgress}%` }} /></div><div className="mt-2 flex justify-between text-[10px] text-[var(--muted)]"><span>{t("done", { count: dashboard.stats.completedThisWeek })}</span><span>{t("target", { count: dashboard.stats.weeklyGoal })}</span></div></div>
 					</section>
 					<section id="activity" className="grid gap-4 lg:grid-cols-[1.3fr_0.7fr]"><div className="app-panel p-6"><div className="mb-5 flex items-center justify-between"><div><h2 className="font-bold">{t("sevenDays")}</h2><p className="mt-1 text-xs text-[var(--muted)]">{t("sevenDaysSubtitle")}</p></div><span className="text-sm font-semibold text-[var(--success)]">{t("sevenDaysTotal", { count: dashboard.last7Days.reduce((sum, day) => sum + day.count, 0) })}</span></div><div className="flex h-40 items-end gap-3 border-b border-[var(--border)]">{dashboard.last7Days.map((day) => { const max = Math.max(...dashboard.last7Days.map((item) => item.count), 1); return <div key={day.date} className="group flex h-full flex-1 flex-col items-center justify-end gap-2"><span className="text-[10px] tabular-nums text-[var(--muted)]">{day.count || ""}</span><div title={`${day.count}`} className="w-full max-w-10 rounded-t-md bg-[var(--primary)] opacity-80 transition group-hover:opacity-100" style={{ height: day.count ? `${(day.count / max) * 80}%` : "2px" }} /><span className="text-[10px] text-[var(--muted)]">{new Date(`${day.date}T12:00:00+07:00`).toLocaleDateString(locale === "th" ? "th-TH" : "en-GB", { weekday: "short", timeZone: "Asia/Bangkok" })}</span></div>; })}</div></div><div className="app-panel p-6"><h2 className="font-bold">{t("nextGoal")}</h2><p className="mt-1 text-xs text-[var(--muted)]">{t("weeklyTarget")}</p><div className="mt-6 flex items-center gap-4"><div className="grid size-14 place-items-center rounded-full border-4 border-[var(--success)] text-xs font-bold">{dashboard.stats.completedThisWeek}/{dashboard.stats.weeklyGoal}</div><div><p className="font-semibold">{t("nextGoalText", { count: dashboard.stats.weeklyGoal })}</p><p className="mt-1 text-xs text-[var(--muted)]">{t("remaining", { count: Math.max(dashboard.stats.weeklyGoal - dashboard.stats.completedThisWeek, 0) })}</p></div></div></div></section>
+					</> : null}
+					{activityView ? <ActivityBoard /> : null}
+					{examsView || overviewView ? <>
 					<section id="exams" className="space-y-4">
 						<div><h2 className="text-2xl font-bold">📘 {t("questionBank")}</h2><p className="mt-1 text-sm text-[var(--muted)]">{t("questionBankDescription")}</p></div>
 						<div className="flex flex-wrap gap-3"><button type="button" onClick={() => setTrackFilter("ADMINISTRATION")} className={`rounded-2xl border px-6 py-4 text-sm font-semibold transition ${trackFilter === "ADMINISTRATION" ? "border-transparent bg-[var(--primary)] text-white" : "border-[var(--border)] bg-[var(--surface)] text-[var(--muted)]"}`}>🛡️ {t("administrationSets")}</button><button type="button" onClick={() => setTrackFilter("FORENSIC")} className={`rounded-2xl border px-6 py-4 text-sm font-semibold transition ${trackFilter === "FORENSIC" ? "border-transparent bg-[var(--primary)] text-white" : "border-[var(--border)] bg-[var(--surface)] text-[var(--muted)]"}`}>🔬 {t("evidenceSets")}</button><button type="button" onClick={() => setTrackFilter("OPERATIONS")} className={`rounded-2xl border px-6 py-4 text-sm font-semibold transition ${trackFilter === "OPERATIONS" ? "border-transparent bg-[var(--primary)] text-white" : "border-[var(--border)] bg-[var(--surface)] text-[var(--muted)]"}`}>⚔️ {t("operationsSets")}</button></div>
@@ -306,6 +326,8 @@ export default function Home() {
 							))}
 						</div>}
 					</section>
+					</> : null}
+					{overviewView ? <>
 					<section className="space-y-4 pb-8">
 						<div><h2 className="text-xl font-bold">🧠 {t("studyNotes")}</h2><p className="mt-1 text-sm text-[var(--muted)]">{t("studyDescription")}</p></div>
 						<div className="grid gap-4 md:grid-cols-3">
@@ -314,6 +336,7 @@ export default function Home() {
 							))}
 						</div>
 					</section>
+					</> : null}
 				</main>
 				{subjectPicker ? <div role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !startingSubject) setSubjectPicker(null); }} className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-4 backdrop-blur-[4px]">
 					<div role="dialog" aria-modal="true" aria-labelledby="subject-picker-title" className="w-full max-w-[440px] rounded-[22px] border border-[var(--border)] bg-[var(--surface-raised)] p-5 shadow-[0_24px_80px_rgba(0,0,0,0.5)] sm:p-6">

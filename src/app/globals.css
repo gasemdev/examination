@@ -164,6 +164,16 @@ select:not(.appearance-none):not([multiple]) {
   backdrop-filter: blur(18px);
 }
 
+/* แถบแท็บที่ติดด้านบนตอนเลื่อน: พื้นทึบเหมือน header เนื้อหาที่เลื่อนผ่านจะไม่โผล่ทะลุ */
+.sticky-tabs {
+  background: rgba(13, 14, 18, 0.92);
+  backdrop-filter: blur(18px);
+}
+
+:root[data-theme="light"] .sticky-tabs {
+  background: rgba(244, 245, 248, 0.94);
+}
+
 :root[data-theme="light"] .app-header {
   background: rgba(244, 245, 248, 0.88);
   border-bottom-color: rgba(32, 33, 42, 0.1);
@@ -177,6 +187,13 @@ select:not(.appearance-none):not([multiple]) {
 :root[data-theme="light"] .app-header select option {
   background: var(--surface);
   color: var(--foreground);
+}
+
+:root[data-theme="light"] .landing-badge {
+  /* ป้าย "ติวเข้มปี ..." หน้าแรก: สีม่วงอ่อนของธีมมืดจางเกินบนพื้นสว่าง */
+  color: var(--primary);
+  border-color: rgba(81, 70, 217, 0.35);
+  background: rgba(81, 70, 217, 0.1);
 }
 
 :root[data-theme="light"] .app-shell {

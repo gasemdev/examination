@@ -6,6 +6,7 @@ import { getExamSchedule, getWeeklyGoal, last7Days, MAX_WEEKLY_GOAL, setExamSche
 import { attemptTitle } from "@/lib/attempt-questions";
 import { loadAttemptResult } from "@/lib/attempt-result";
 import { DEMO_EMAIL, getAdminUser, hashPassword, type AuthUser } from "@/lib/auth";
+import { DEMO_UPGRADE_REQUEST, REAL_USER, demoPlaceholderIdentity } from "@/lib/demo";
 import { pageWindow, paged, requestedPage } from "@/lib/pagination";
 import { prisma } from "@/lib/prisma";
 import { parseQuestions, pdfLines } from "@/lib/question-pdf";
@@ -110,15 +111,15 @@ async function parseBody<T>(request: NextRequest, schema: z.ZodType<T>): Promise
 
 const getStats: Handler = async () => {
   const [roleCounts, questionCount, activeQuestionCount, examCount, subjectCount, completed, recentAttempts, wrongByQuestion, answeredByQuestion, studentScores] = await Promise.all([
-    prisma.user.groupBy({ by: ["role"], where: { ...LIVE, approvedAt: { not: null } }, _count: true }), // ไม่นับบัญชีที่รออนุมัติ
+    prisma.user.groupBy({ by: ["role"], where: { ...LIVE, ...REAL_USER, approvedAt: { not: null } }, _count: true }), // ไม่นับบัญชีที่รออนุมัติและบัญชีทดลอง
     prisma.question.count({ where: LIVE }),
     prisma.question.count({ where: { ...LIVE, isActive: true } }),
     prisma.exam.count({ where: LIVE }),
     prisma.subject.count({ where: LIVE }),
-    // ผู้ใช้ที่ลบแล้วไม่นับในสถิติ (ประวัติยังเก็บไว้ในฐานข้อมูล)
-    prisma.examAttempt.findMany({ where: { completedAt: { not: null }, user: LIVE }, select: { score: true, completedAt: true, userId: true } }),
+    // ผู้ใช้ที่ลบแล้วและบัญชีทดลองไม่นับในสถิติ (ประวัติผู้ใช้ที่ลบแล้วยังเก็บไว้ในฐานข้อมูล)
+    prisma.examAttempt.findMany({ where: { completedAt: { not: null }, user: { ...LIVE, ...REAL_USER } }, select: { score: true, completedAt: true, userId: true } }),
     prisma.examAttempt.findMany({
-      where: { completedAt: { not: null }, user: LIVE },
+      where: { completedAt: { not: null }, user: { ...LIVE, ...REAL_USER } },
       orderBy: { completedAt: "desc" },
       take: 8,
       select: {
@@ -131,9 +132,10 @@ const getStats: Handler = async () => {
     prisma.answer.groupBy({ by: ["questionId"], where: { isCorrect: false }, _count: true }),
     prisma.answer.groupBy({ by: ["questionId"], where: { isCorrect: { not: null } }, _count: true }),
     // คะแนนเฉลี่ยของนักเรียนแต่ละคน จากทุกรอบที่ส่งแล้ว (ทุกโหมด)
-    prisma.examAttempt.groupBy({ by: ["userId"], where: { completedAt: { not: null }, user: { role: "STUDENT", ...LIVE } }, _avg: { score: true }, _count: true }),
+    prisma.examAttempt.groupBy({ by: ["userId"], where: { completedAt: { not: null }, user: { role: "STUDENT", ...LIVE, ...REAL_USER } }, _avg: { score: true }, _count: true }),
   ]);
-  const pendingStudents = await prisma.user.count({ where: { ...LIVE, approvedAt: null, rejectedAt: null } });
+  // รออนุมัติ = สมัครเองแล้วยังไม่ตัดสิน + บัญชีทดลองที่ขอสมัครเป็นนักเรียนจริง
+  const pendingStudents = await prisma.user.count({ where: { ...LIVE, OR: [{ ...REAL_USER, approvedAt: null, rejectedAt: null }, DEMO_UPGRADE_REQUEST] } });
 
   const scores = completed.map((attempt) => attempt.score ?? 0);
   // นับวันตามเวลาไทย เหมือนกราฟฝั่งนักเรียน
@@ -660,15 +662,18 @@ const deleteSubject: Handler = async ({ id }) => {
 
 const userListSelect = {
   id: true, name: true, nameEn: true, email: true, username: true, createdAt: true, approvedAt: true, rejectedAt: true, examAccessRestricted: true,
-  googleId: true, passwordHash: true,
+  googleId: true, passwordHash: true, demoExpiresAt: true, demoUpgradeAt: true,
   examAccess: { where: { exam: LIVE }, select: { examId: true } },
   attempts: { where: { completedAt: { not: null } }, select: { score: true, completedAt: true } },
 } satisfies Prisma.UserSelect;
 
-function toUserRow({ attempts, googleId, passwordHash, examAccess, ...user }: Prisma.UserGetPayload<{ select: typeof userListSelect }>) {
+function toUserRow({ attempts, googleId, passwordHash, examAccess, demoUpgradeAt, ...user }: Prisma.UserGetPayload<{ select: typeof userListSelect }>) {
+  const demoUpgrade = user.demoExpiresAt !== null && demoUpgradeAt !== null;
   return {
     ...user,
-    pending: user.approvedAt === null && user.rejectedAt === null,
+    pending: (user.approvedAt === null && user.rejectedAt === null) || demoUpgrade,
+    /** บัญชีทดลองที่ขอสมัครเป็นนักเรียนจริง (อนุมัติ = เก็บผลสอบเดิม, ต้องอนุมัติก่อน demoExpiresAt) */
+    demoUpgrade,
     rejected: user.approvedAt === null && user.rejectedAt !== null,
     viaGoogle: googleId !== null,
     hasPassword: passwordHash !== null,
@@ -688,9 +693,11 @@ const listUsers: Handler = async ({ request }) => {
   const params = request.nextUrl.searchParams;
   const search = params.get("q")?.trim();
   const role = params.get("role") === "ADMIN" ? "ADMIN" : "STUDENT";
+  // บัญชีทดลองชั่วคราวไม่แสดง ยกเว้นที่ขอสมัครเป็นนักเรียนจริง (แสดงในส่วนรออนุมัติ) / บัญชีแม่แบบแสดงตามปกติ
+  const visible: Prisma.UserWhereInput = { OR: [{ demoExpiresAt: null }, DEMO_UPGRADE_REQUEST] };
   const where: Prisma.UserWhereInput = search
-    ? { role, ...LIVE, OR: [{ name: { contains: search, mode: "insensitive" } }, { nameEn: { contains: search, mode: "insensitive" } }, { email: { contains: search, mode: "insensitive" } }, { username: { contains: search, mode: "insensitive" } }] }
-    : { role, ...LIVE };
+    ? { role, ...LIVE, AND: [visible], OR: [{ name: { contains: search, mode: "insensitive" } }, { nameEn: { contains: search, mode: "insensitive" } }, { email: { contains: search, mode: "insensitive" } }, { username: { contains: search, mode: "insensitive" } }] }
+    : { role, ...LIVE, AND: [visible] };
   const orderBy: Prisma.UserOrderByWithRelationInput[] = [{ updatedAt: "desc" }, { id: "desc" }]; // เพิ่มหรือแก้ไขล่าสุดก่อน
 
   const askedPage = requestedPage(params);
@@ -698,8 +705,9 @@ const listUsers: Handler = async ({ request }) => {
     return json((await prisma.user.findMany({ where, orderBy, select: userListSelect })).map(toUserRow));
   }
 
-  const pendingWhere: Prisma.UserWhereInput = { AND: [where, { approvedAt: null, rejectedAt: null }] };
-  const otherWhere: Prisma.UserWhereInput = { AND: [where, { NOT: { approvedAt: null, rejectedAt: null } }] };
+  const pending: Prisma.UserWhereInput = { OR: [{ approvedAt: null, rejectedAt: null }, DEMO_UPGRADE_REQUEST] };
+  const pendingWhere: Prisma.UserWhereInput = { AND: [where, pending] };
+  const otherWhere: Prisma.UserWhereInput = { AND: [where, { NOT: pending }] };
   const pendingOnly = params.get("pending") === "1";
   const [pendingCount, otherCount] = await Promise.all([prisma.user.count({ where: pendingWhere }), pendingOnly ? 0 : prisma.user.count({ where: otherWhere })]);
   const total = pendingCount + otherCount;
@@ -767,8 +775,20 @@ function examAccessData(role: string, restricted: boolean, examIds: number[]): {
 const decideUser: Handler = async ({ id, request }) => {
   const body = await parseBody(request, z.object({ approve: z.boolean().default(true) }));
   if ("error" in body) return body.error;
-  const user = await prisma.user.findUnique({ where: { id: id!, ...LIVE }, select: { approvedAt: true, rejectedAt: true } });
+  const user = await prisma.user.findUnique({ where: { id: id!, ...LIVE }, select: { approvedAt: true, rejectedAt: true, demoExpiresAt: true, demoUpgradeAt: true } });
   if (!user) return fail("ไม่พบผู้ใช้", 404);
+  // บัญชีทดลองขอสมัครเป็นนักเรียนจริง: อนุมัติ = เป็นนักเรียนปกติ เก็บผลสอบเดิม ไม่หมดอายุแล้ว
+  // ไม่อนุมัติ = ถอนข้อมูลที่ขอ (คืนอีเมลให้ใช้ที่อื่นได้) กลับเป็นบัญชีทดลองจนหมดอายุ
+  if (user.demoExpiresAt && user.demoUpgradeAt) {
+    if (user.demoExpiresAt <= new Date()) return fail("บัญชีทดลองนี้หมดอายุแล้ว", 409);
+    await prisma.user.update({
+      where: { id: id! },
+      data: body.data.approve
+        ? { demoExpiresAt: null, demoKeyHash: null, demoUpgradeAt: null, approvedAt: new Date(), rejectedAt: null }
+        : { ...demoPlaceholderIdentity(), passwordHash: null, googleId: null, demoUpgradeAt: null },
+    });
+    return json({ id });
+  }
   // อนุมัติแล้วเปลี่ยนกลับไม่ได้ (ใช้ปุ่มลบแทน) / ไม่อนุมัติแล้วเปลี่ยนเป็นอนุมัติได้
   if (user.approvedAt) return fail("บัญชีนี้อนุมัติไปแล้ว", 409);
   if (!body.data.approve && user.rejectedAt) return fail("บัญชีนี้ไม่ได้รับการอนุมัติไปแล้ว", 409);
@@ -862,8 +882,8 @@ const listAttempts: Handler = async ({ request }) => {
   const where: Prisma.ExamAttemptWhereInput = {
     ...kindWhere(pickEnum(params.get("kind"), ATTEMPT_KINDS)),
     userId: Number(params.get("userId")) || undefined,
-    // เฉพาะนักเรียนที่ยังไม่ถูกลบ
-    user: { role: "STUDENT", ...LIVE },
+    // เฉพาะนักเรียนที่ยังไม่ถูกลบ ไม่รวมบัญชีทดลองชั่วคราว
+    user: { role: "STUDENT", ...LIVE, demoExpiresAt: null },
     mode: pickEnum(params.get("mode"), ["EXAM", "PRACTICE"] as const),
     completedAt: status === "completed" ? { not: null } : status === "inProgress" ? null : undefined,
     // ช่วงวันที่เริ่มทำ (วันตามเวลาไทย ถึงวันที่ "to" ทั้งวัน)

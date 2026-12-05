@@ -19,11 +19,14 @@ export function appOrigin(request: Request) {
 
 export const googleRedirectUri = (request: Request) => `${appOrigin(request)}/api/auth/google/callback`;
 
-/** state ที่เก็บใน cookie ระหว่างไป Google: กัน CSRF และจำภาษา/หน้าที่จะกลับไป */
-export type GoogleState = { state: string; locale: string; next: string | null };
+/**
+ * state ที่เก็บใน cookie ระหว่างไป Google: กัน CSRF และจำภาษา/หน้าที่จะกลับไป
+ * upgrade = บัญชีทดลองที่เข้าอยู่ขอสมัครเป็นนักเรียนจริงด้วยบัญชี Google นี้
+ */
+export type GoogleState = { state: string; locale: string; next: string | null; upgrade?: boolean };
 
-export function newGoogleState(locale: string, next: string | null): GoogleState {
-  return { state: randomBytes(16).toString("hex"), locale, next };
+export function newGoogleState(locale: string, next: string | null, upgrade = false): GoogleState {
+  return { state: randomBytes(16).toString("hex"), locale, next, ...(upgrade ? { upgrade: true } : {}) };
 }
 
 export function googleAuthUrl(request: Request, state: string) {

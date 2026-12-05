@@ -42,7 +42,8 @@ export function AdminScreen() {
           <h1 className="text-2xl font-bold md:text-3xl">🛠️ {t("title")}</h1>
           <p className="mt-2 text-sm text-[var(--muted)]">{t("description")}</p>
         </div>
-        <nav className="flex gap-2 overflow-x-auto border-b border-[var(--border)]" role="tablist">
+        {/* แถบแท็บติดใต้ header ตอนเลื่อนหน้า เปลี่ยนแท็บได้โดยไม่ต้องเลื่อนกลับขึ้นไป */}
+        <nav className="sticky-tabs sticky top-(--app-header-h,72px) z-30 flex gap-2 overflow-x-auto border-b border-[var(--border)]" role="tablist">
           {TABS.map((item) => (
             <button
               key={item}

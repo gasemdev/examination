@@ -69,7 +69,7 @@
     "backToLogin": "Back to log in",
     "demoLogin": "🎯 Try the demo (no sign-up)",
     "demoLoggingIn": "Signing in...",
-    "demoHint": "The demo account can take 1 exam set. Sign up free for full access.",
+    "demoHint": "You get your own demo account for 7 days (then all results are deleted). Sign up free for full access.",
     "demoFailed": "The demo isn't available right now",
     "pendingApproval": "This account is awaiting administrator approval. You can log in once it's approved.",
     "registeredPending": "Account created! It's awaiting administrator approval. Once approved, log in with the email and password you set.",
@@ -318,7 +318,7 @@
     "brand": "Police Officer Exam Practice",
     "shop": "🛒 Shop",
     "freeSignup": "Sign up free",
-    "badge": "🏅 Intensive prep 2026",
+    "badge": "🏅 Intensive prep {year}",
     "headlineBefore": "Practice for",
     "headlineAccent": "police officer exams",
     "headlineAfter": "with realistic full-subject tests",
@@ -542,7 +542,8 @@
       "pendingOnly": "Pending approval only",
       "approve": "Approve",
       "approved": "Approved {name}",
-      "demo": "Demo",
+      "demo": "Demo template",
+      "demoUpgrade": "From demo · approve before {date}",
       "noPassword": "no password",
       "restrictedSets": "{count} sets only",
       "restrictSets": "Restrict exam sets",
@@ -773,7 +774,7 @@
           "New accounts must be approved by an administrator before use, and may be declined",
           "You must provide accurate information and keep your password safe",
           "Each account is for one person. Do not share or resell accounts",
-          "The demo account is shared and limited to the exam sets assigned to it"
+          "Demo accounts are temporary, one per device, limited to the exam sets assigned to them, and are deleted with all their results after 7 days"
         ]
       },
       {
@@ -812,5 +813,85 @@
         ]
       }
     ]
+  },
+  "demoUpgrade": {
+    "title": "Become a real student",
+    "cta": "Sign up as a student",
+    "hint": "All results in this demo account move into your real account once an admin approves it before {date}. You can keep using the demo meanwhile.",
+    "name": "Full name",
+    "nameEn": "English name (optional)",
+    "email": "Email",
+    "password": "Password (at least 6 characters)",
+    "confirm": "Confirm password",
+    "submit": "Send request",
+    "sending": "Sending...",
+    "google": "Sign up with Google instead",
+    "or": "or",
+    "sent": "Request sent. Waiting for admin approval.",
+    "emailTaken": "This email is already in use",
+    "failed": "Could not send the request. Please try again.",
+    "mismatch": "The passwords do not match",
+    "tooShort": "Password must be at least 6 characters",
+    "banner": "You are using a demo account. It and all its results will be deleted on {date}. Sign up as a student to keep your results.",
+    "bannerPending": "Request sent ({email}). Waiting for admin approval. If approved before {date}, all your results stay in your real account.",
+    "edit": "Edit request",
+    "cancel": "Cancel"
+  },
+  "activity": {
+    "title": "🏆 Activity",
+    "description": "Earn points from exams, complete missions for badges and get promoted — rankings reset every Monday",
+    "loading": "Loading activity...",
+    "loadError": "Could not load activity",
+    "myRank": "Your rank",
+    "totalPoints": "{points} total points",
+    "nextRank": "{points} more points to {rank}",
+    "maxRank": "Highest rank reached",
+    "weekPoints": "Points this week",
+    "leaderboard": "This week's leaderboard",
+    "week": "{start} – {end}",
+    "empty": "Nobody has scored this week yet. Take an exam to be number one!",
+    "you": "You",
+    "pointsUnit": "{points} pts",
+    "missions": "Weekly missions",
+    "missionBonus": "+{bonus} pts",
+    "missionDone": "Done ✓",
+    "badges": "Badges",
+    "badgeCount": "× {count}",
+    "badgeLocked": "Not earned yet",
+    "howPoints": "How to earn points: 1 point per correct answer · rounds of 10+ questions scoring 60%+ get +20 · 80%+ get +30 more · completed missions give their bonus",
+    "missionNames": {
+      "pass": "Pass mark",
+      "excellent": "Excellent score",
+      "examPass": "Real exam passed",
+      "daily": "Daily habit",
+      "correct": "100 correct answers"
+    },
+    "missionDescriptions": {
+      "pass": "Submit a round of 10+ questions scoring 60% or more",
+      "excellent": "Submit a round of 10+ questions scoring 80% or more",
+      "examPass": "Score 60% or more in a timed real exam",
+      "daily": "Do the daily challenge on 5 days this week",
+      "correct": "Answer 100 questions correctly this week"
+    },
+    "missionIcons": {
+      "pass": "🎯",
+      "excellent": "🌟",
+      "examPass": "🏅",
+      "daily": "📅",
+      "correct": "✅"
+    },
+    "ranks": {
+      "cadet": "Police Cadet",
+      "lanceCorporal": "Police Lance Corporal",
+      "corporal": "Police Corporal",
+      "sergeant": "Police Sergeant",
+      "seniorSergeant": "Police Senior Sergeant",
+      "sergeantMajor": "Police Sergeant Major",
+      "subLieutenant": "Police Sub-Lieutenant",
+      "lieutenant": "Police Lieutenant",
+      "captain": "Police Captain",
+      "major": "Police Major"
+    },
+    "positionBadge": "Rank #{position}"
   }
 }

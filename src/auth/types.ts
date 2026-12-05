@@ -8,6 +8,10 @@ export type AuthUser = {
   roles: string[];
   hasPassword?: boolean;
   isDemo?: boolean;
+  /** บัญชีทดลองชั่วคราว: วันหมดอายุ (ISO) */
+  demoExpiresAt?: string | null;
+  /** ส่งคำขอสมัครเป็นนักเรียนจริงแล้ว รอแอดมินอนุมัติ */
+  demoUpgradePending?: boolean;
 };
 
 export type AuthContextValue = {
