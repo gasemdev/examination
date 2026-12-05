@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
-import { Pagination } from "@/components/ui/Pagination";
+import { ListPagination, usePageState } from "@/components/ui/Pagination";
+import { pageOf, type Paged } from "@/lib/pagination";
 import { EXAM_SCHEDULE_TRACKS, type ExamSchedule, type ExamScheduleTrack } from "@/config/exam-schedule";
 import { useToast } from "@/components/ui/Toast";
 import { formatAttemptTitle, type AttemptTitleFields } from "@/modules/exam/utils/attempt-title";
@@ -17,7 +18,7 @@ type AttemptRow = AttemptTitleFields & {
   id: number; user: { id: number; name: string }; mode: Mode; score: number | null; questionCount: number; answered: number; correct: number;
   startedAt: string; completedAt: string | null; submitReason: SubmitReason | null;
 };
-type AttemptPage = { total: number; page: number; pageSize: number; passPercent: number; items: AttemptRow[] };
+type AttemptPage = Paged<AttemptRow> & { passPercent: number };
 type StudentOption = { id: number; name: string | null; email: string };
 
 const KINDS = ["set", "random", "subject", "daily"] as const;
@@ -143,22 +144,18 @@ export function AttemptList({ userId }: { userId?: number }) {
   const t = useTranslations("admin");
   const tCommon = useTranslations("common");
   const locale = useLocale();
-  const [filters, setFilters] = useState({ ...emptyFilters, page: 1 });
+  const [filters, setFilters] = useState(emptyFilters);
   const [viewing, setViewing] = useState<number | null>(null);
   // ตัวกรองนักเรียน: โหลดรายชื่อเฉพาะตอนดูรวมทุกคน
   const students = useAdminData<StudentOption[]>(userId ? null : "users").data ?? [];
-  const listRef = useRef<HTMLDivElement>(null);
+  // เปลี่ยนตัวกรองแล้วกลับไปหน้า 1
+  const { page, goToPage, listRef } = usePageState(JSON.stringify(filters));
 
   const params = { ...filters, userId: userId ? String(userId) : filters.userId };
-  const query = new URLSearchParams(Object.entries(params).filter(([, value]) => value !== "").map(([key, value]) => [key, String(value)]));
+  const query = new URLSearchParams([...Object.entries(params).filter(([, value]) => value !== ""), ["page", String(page)]]);
   const { data, error } = useAdminData<AttemptPage>(`attempts?${query}`);
-  const setFilter = (key: keyof typeof emptyFilters, value: string) => setFilters((current) => ({ ...current, [key]: value, page: 1 }));
+  const setFilter = (key: keyof typeof emptyFilters, value: string) => setFilters((current) => ({ ...current, [key]: value }));
   const filtered = Object.entries(emptyFilters).some(([key]) => filters[key as keyof typeof emptyFilters] !== "");
-
-  function goToPage(page: number) {
-    setFilters((current) => ({ ...current, page }));
-    listRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }
 
   return (
     <div className="space-y-4">
@@ -186,8 +183,9 @@ export function AttemptList({ userId }: { userId?: number }) {
         <input type="date" className={inputClass} aria-label={t("activity.from")} title={t("activity.from")} value={filters.from} max={filters.to || undefined} onChange={(event) => setFilter("from", event.target.value)} />
         <input type="date" className={inputClass} aria-label={t("activity.to")} title={t("activity.to")} value={filters.to} min={filters.from || undefined} onChange={(event) => setFilter("to", event.target.value)} />
       </div>
-      {filtered ? <button type="button" className={ghostButton} onClick={() => setFilters({ ...emptyFilters, page: 1 })}>{t("activity.clear")}</button> : null}
+      {filtered ? <button type="button" className={ghostButton} onClick={() => setFilters(emptyFilters)}>{t("activity.clear")}</button> : null}
 
+      {data ? <p className="text-sm text-[var(--muted)]">{t("activity.total", { count: data.total })}</p> : null}
       <div ref={listRef} className="app-panel scroll-mt-4 overflow-hidden">
         {!data ? <TableState error={!!error}>{error ?? t("loading")}</TableState> : data.items.length === 0 ? <TableState>{t("activity.empty")}</TableState> : (
           <ul className="divide-y divide-[var(--border)]">
@@ -217,12 +215,7 @@ export function AttemptList({ userId }: { userId?: number }) {
         )}
       </div>
 
-      {data ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-[var(--muted)]">
-          <span>{data.total === 0 ? t("activity.total", { count: 0 }) : t("activity.range", { from: (data.page - 1) * data.pageSize + 1, to: Math.min(data.page * data.pageSize, data.total), total: data.total })}</span>
-          <Pagination page={data.page} pageCount={Math.max(1, Math.ceil(data.total / data.pageSize))} onChange={goToPage} />
-        </div>
-      ) : null}
+      {data ? <ListPagination data={data} onChange={goToPage} summary={(range) => t("activity.range", range)} /> : null}
 
       {viewing !== null ? <AttemptDetail id={viewing} onClose={() => setViewing(null)} /> : null}
     </div>
@@ -250,6 +243,9 @@ function AttemptDetail({ id, onClose }: { id: number; onClose: () => void }) {
   const [onlyWrong, setOnlyWrong] = useState(false);
 
   const answers = (data?.answers ?? []).map((answer, index) => ({ ...answer, number: index + 1 })).filter((answer) => !onlyWrong || answer.isCorrect !== true);
+  // เฉลยรายข้อแบ่งหน้าละ 10 ข้อ (สลับ "เฉพาะข้อผิด" แล้วกลับไปหน้า 1)
+  const { page, goToPage, listRef } = usePageState(onlyWrong);
+  const answerPage = pageOf(answers, page);
 
   return (
     <AdminModal wide title={t("activity.detailTitle")} onClose={onClose} footer={<button type="button" className={ghostButton} onClick={onClose}>{t("close")}</button>}>
@@ -285,8 +281,9 @@ function AttemptDetail({ id, onClose }: { id: number; onClose: () => void }) {
           ) : null}
 
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={onlyWrong} onChange={(event) => setOnlyWrong(event.target.checked)} />{t("activity.onlyWrong")}</label>
+          <div ref={listRef} className="scroll-mt-4">
           <ol className="space-y-3">
-            {answers.map((answer) => (
+            {answerPage.items.map((answer) => (
               <li key={answer.questionId} className="rounded-xl border border-[var(--border)] p-4 text-sm">
                 <div className="flex items-start justify-between gap-3">
                   <p><span className="font-semibold">{t("activity.questionNo", { number: answer.number })}</span> {answer.question}</p>
@@ -303,6 +300,8 @@ function AttemptDetail({ id, onClose }: { id: number; onClose: () => void }) {
               </li>
             ))}
           </ol>
+          </div>
+          <ListPagination data={answerPage} onChange={goToPage} />
         </>
       )}
     </AdminModal>

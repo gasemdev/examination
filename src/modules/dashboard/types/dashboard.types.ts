@@ -1,7 +1,7 @@
 export type ExamTrack = "ADMINISTRATION" | "FORENSIC" | "OPERATIONS";
 
 export type DashboardData = {
-  user: { name: string | null; email: string };
+  user: { name: string | null; nameEn?: string | null; email: string };
   examSchedule: import("@/config/exam-schedule").ExamSchedule;
   stats: {
     completedAttempts: number;

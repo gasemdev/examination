@@ -62,7 +62,7 @@ function LoginContent() {
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [registration, setRegistration] = useState({ name: "", email: "", username: "", confirm: "" });
+  const [registration, setRegistration] = useState({ name: "", nameEn: "", email: "", username: "", confirm: "" });
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   // ตัวเลขรวมของระบบจากฐานข้อมูลจริง (ผู้ใช้ ชุดข้อสอบ รอบที่ทำ ฯลฯ)
@@ -130,11 +130,11 @@ function LoginContent() {
     if (validation) return;
     setSubmitting(true);
     try {
-      await register({ name: registration.name.trim(), email: registration.email.trim(), username: registration.username.trim(), password });
+      await register({ name: registration.name.trim(), nameEn: registration.nameEn.trim(), email: registration.email.trim(), username: registration.username.trim(), password });
       // สมัครแล้วต้องรอแอดมินอนุมัติ: กลับไปหน้าเข้าสู่ระบบพร้อมข้อความแจ้ง
       setIdentifier(registration.email.trim());
       setPassword("");
-      setRegistration({ name: "", email: "", username: "", confirm: "" });
+      setRegistration({ name: "", nameEn: "", email: "", username: "", confirm: "" });
       router.replace(`/${locale}/login?mode=form&notice=registered`);
     } catch (submitError) {
       const status = submitError instanceof HttpError ? submitError.status : 0;
@@ -182,6 +182,7 @@ function LoginContent() {
             <form onSubmit={handleRegister} className="mt-4 space-y-3">
               <h2 className="text-center text-sm font-bold">{t("registerTitle")}</h2>
               <label className="block text-xs font-semibold">{t("name")}<input required autoComplete="name" maxLength={100} value={registration.name} onChange={(event) => setRegistration((current) => ({ ...current, name: event.target.value }))} className={fieldClass} placeholder={t("namePlaceholder")} /></label>
+              <label className="block text-xs font-semibold">{t("nameEn")}<input autoComplete="off" lang="en" maxLength={100} value={registration.nameEn} onChange={(event) => setRegistration((current) => ({ ...current, nameEn: event.target.value }))} className={fieldClass} placeholder={t("nameEnPlaceholder")} /></label>
               <label className="block text-xs font-semibold">{t("email")}<input required type="email" autoComplete="email" value={registration.email} onChange={(event) => setRegistration((current) => ({ ...current, email: event.target.value }))} className={fieldClass} placeholder={t("emailPlaceholder")} /></label>
               <label className="block text-xs font-semibold">{t("username")}<input autoComplete="username" maxLength={50} value={registration.username} onChange={(event) => setRegistration((current) => ({ ...current, username: event.target.value }))} className={fieldClass} placeholder={t("usernamePlaceholder")} /></label>
               <label className="block text-xs font-semibold">{t("newPassword")}<span className="relative mt-2 block"><input required type={showPassword ? "text" : "password"} autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} className={`${fieldBase} pr-11`} placeholder={t("newPasswordPlaceholder")} />{passwordToggle}</span></label>
@@ -220,6 +221,7 @@ function LoginContent() {
           </>}
           <p className="mt-3 text-center text-[10px] text-[var(--muted)]">{t("pricing")}</p>
           <Link href={`/${locale}/login`} className="mt-2 block text-center text-xs font-semibold text-[var(--muted)] transition hover:text-[var(--foreground)]">{t("backHome")}</Link>
+          <LegalLinks locale={locale} privacy={t("privacyLink")} terms={t("termsLink")} />
         </section>
       </main>
     );
@@ -279,8 +281,20 @@ function LoginContent() {
           <button type="button" onClick={handleDemo} disabled={submitting} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-5 py-3 text-xs font-bold text-[var(--foreground)] transition hover:border-[var(--primary-bright)] disabled:opacity-60">{t("demoLogin")}</button>
         </div>
         <p className="relative mt-3 text-[10px] text-[var(--muted)]">{landing("googleNotice")}</p>
+        <LegalLinks locale={locale} privacy={landing("privacyLink")} terms={landing("termsLink")} />
 
       </section>
     </main>
+  );
+}
+
+/** ลิงก์นโยบายความเป็นส่วนตัวและเงื่อนไขการใช้งาน (Google ต้องใช้ตอน Publish แอป) */
+function LegalLinks({ locale, privacy, terms }: { locale: string; privacy: string; terms: string }) {
+  return (
+    <p className="relative mt-3 flex justify-center gap-3 text-[10px] text-[var(--muted)]">
+      <Link href={`/${locale}/privacy`} className="transition hover:text-[var(--foreground)] hover:underline">{privacy}</Link>
+      <span aria-hidden>·</span>
+      <Link href={`/${locale}/terms`} className="transition hover:text-[var(--foreground)] hover:underline">{terms}</Link>
+    </p>
   );
 }

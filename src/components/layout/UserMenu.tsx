@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { KeyOutlined } from "@ant-design/icons";
 import { usePathname, useRouter } from "next/navigation";
 
 import { useAuth } from "@/auth/useAuth";
 import { PasswordDialog } from "@/components/layout/PasswordDialog";
+import { localizedName } from "@/lib/display-name";
 
 function getLoginPath(pathname: string) {
   const locale = pathname.match(/^\/(th|en)(?=\/|$)/)?.[1];
@@ -16,6 +17,7 @@ function getLoginPath(pathname: string) {
 export function UserMenu() {
   const { user, loading, logout } = useAuth();
   const t = useTranslations("common");
+  const locale = useLocale();
   const router = useRouter();
   const pathname = usePathname();
   const [loggingOut, setLoggingOut] = useState(false);
@@ -42,7 +44,7 @@ export function UserMenu() {
   return (
     <div className="flex items-center gap-3">
       <div className="hidden text-right sm:block">
-        <p className="text-xs font-semibold text-white">{user.name}</p>
+        <p className="text-xs font-semibold text-white">{localizedName(user, locale) ?? user.email}</p>
         <p className="text-[10px] text-[var(--muted)]">{user.email}</p>
         {/* บัญชีทดลองใช้ร่วมกัน จึงไม่มีเมนูรหัสผ่าน */}
         {user.isDemo ? <p className="text-[10px] font-semibold text-[var(--warning)]">{t("demoAccount")}</p> : <button type="button" onClick={() => setPasswordOpen(true)} className="text-[10px] font-semibold text-[var(--primary-bright)] hover:underline">{user.hasPassword === false ? t("setPassword") : t("changePassword")}</button>}

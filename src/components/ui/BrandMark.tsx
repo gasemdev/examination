@@ -1,3 +1,5 @@
+"use client";
+
 import type { MouseEvent } from "react";
 import Link from "next/link";
 import { StarFilled } from "@ant-design/icons";

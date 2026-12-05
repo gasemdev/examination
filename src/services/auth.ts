@@ -22,7 +22,7 @@ export function refresh() {
   return http<AuthResponse>("/api/auth/refresh", { method: "POST" });
 }
 
-export type RegisterInput = { name: string; email: string; username: string; password: string };
+export type RegisterInput = { name: string; nameEn?: string; email: string; username: string; password: string };
 
 export function register(input: RegisterInput) {
   return http<{ pending: true }>("/api/auth/register", { method: "POST", body: JSON.stringify(input) });

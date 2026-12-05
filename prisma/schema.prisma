@@ -38,6 +38,8 @@ enum QuestionDifficulty {
 model User {
   id           Int       @id @default(autoincrement())
   name         String?
+  /// ชื่อภาษาอังกฤษ แสดงเมื่อเลือกภาษา EN (ว่าง = ใช้ name)
+  nameEn       String?
   email        String    @unique
   username     String?   @unique
   /// null = บัญชีที่สมัครผ่าน Google และยังไม่ได้ตั้งรหัสผ่าน (เข้าด้วยรหัสผ่านไม่ได้)

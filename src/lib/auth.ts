@@ -16,6 +16,8 @@ export type AuthUser = {
   email: string;
   username: string | null;
   name: string;
+  /** ชื่อภาษาอังกฤษ (null = ใช้ name) */
+  nameEn: string | null;
   roles: string[];
   /** false = บัญชีจาก Google ที่ยังไม่ตั้งรหัสผ่าน */
   hasPassword: boolean;
@@ -31,6 +33,7 @@ export function toAuthUser(user: {
   email: string;
   username: string | null;
   name: string | null;
+  nameEn?: string | null;
   role: string;
   passwordHash: string | null;
 }): AuthUser {
@@ -39,6 +42,7 @@ export function toAuthUser(user: {
     email: user.email,
     username: user.username,
     name: user.name ?? user.username ?? user.email,
+    nameEn: user.nameEn ?? null,
     roles: [user.role],
     hasPassword: user.passwordHash !== null,
     isDemo: user.email === DEMO_EMAIL,

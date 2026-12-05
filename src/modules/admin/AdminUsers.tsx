@@ -4,6 +4,9 @@ import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { useAuth } from "@/auth/useAuth";
+import { ListPagination, usePageState } from "@/components/ui/Pagination";
+import type { Paged } from "@/lib/pagination";
+import { localizedName } from "@/lib/display-name";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { StudentActivity } from "@/modules/admin/AdminActivity";
 import {
@@ -11,7 +14,7 @@ import {
 } from "@/modules/admin/admin-ui";
 
 type User = {
-  id: number; name: string | null; email: string; username: string | null; createdAt: string; attemptCount: number; averageScore: number | null; lastActiveAt: string | null;
+  id: number; name: string | null; nameEn: string | null; email: string; username: string | null; createdAt: string; attemptCount: number; averageScore: number | null; lastActiveAt: string | null;
   /** สมัครเองและยังรออนุมัติ */
   pending: boolean;
   /** แอดมินกดไม่อนุมัติ: ยังแสดงในรายการ เข้าสู่ระบบไม่ได้ (เปลี่ยนเป็นอนุมัติ หรือลบได้) */
@@ -39,7 +42,10 @@ export function AdminUsers({ role }: { role: Role }) {
   const [editing, setEditing] = useState<User | "new" | null>(null);
   const [viewing, setViewing] = useState<number | null>(null);
   const [pendingOnly, setPendingOnly] = useState(false);
-  const { data, error, reload } = useAdminData<User[]>(`users?${new URLSearchParams({ role, ...(query ? { q: query } : {}) })}`);
+  // เปลี่ยนคำค้น/ตัวกรองรออนุมัติแล้วกลับไปหน้า 1
+  const { page, goToPage, listRef } = usePageState(`${query}|${pendingOnly}`);
+  // เซิร์ฟเวอร์เรียงบัญชีรออนุมัติขึ้นก่อน แล้วตามด้วยแก้ไขล่าสุดก่อน
+  const { data, error, reload } = useAdminData<Paged<User> & { pendingCount: number }>(`users?${new URLSearchParams({ role, page: String(page), ...(query ? { q: query } : {}), ...(pendingOnly ? { pending: "1" } : {}) })}`);
 
   useEffect(() => {
     const timer = setTimeout(() => setQuery(search.trim()), 300);
@@ -51,22 +57,21 @@ export function AdminUsers({ role }: { role: Role }) {
   const confirmDelete = useConfirmDelete();
   const confirm = useConfirm();
 
-  // บัญชีรออนุมัติขึ้นก่อน แล้วตามด้วยลำดับเดิม (แก้ไขล่าสุดก่อน)
-  const pendingCount = data?.filter((user) => user.pending).length ?? 0;
-  const rows = data ? [...data.filter((user) => user.pending), ...(pendingOnly ? [] : data.filter((user) => !user.pending))] : null;
+  const pendingCount = data?.pendingCount ?? 0;
+  const rows = data?.items ?? null;
 
   function approve(user: User) {
-    void runAction(() => sendAdmin("POST", `users/${user.id}`, { approve: true }), t("users.approved", { name: user.name ?? user.email }), reload);
+    void runAction(() => sendAdmin("POST", `users/${user.id}`, { approve: true }), t("users.approved", { name: localizedName(user, locale) ?? user.email }), reload);
   }
 
   async function reject(user: User) {
-    const name = user.name ?? user.email;
+    const name = localizedName(user, locale) ?? user.email;
     if (!(await confirm({ title: t("users.rejectTitle"), message: t("users.confirmReject", { name }), confirmText: t("users.reject"), tone: "danger" }))) return;
     void runAction(() => sendAdmin("POST", `users/${user.id}`, { approve: false }), t("users.rejected", { name }), reload);
   }
 
   async function remove(user: User) {
-    const name = user.name ?? user.email;
+    const name = localizedName(user, locale) ?? user.email;
     if (!(await confirmDelete(t(`${text}.confirmDelete`, { name, count: user.attemptCount })))) return;
     void runAction(() => sendAdmin("DELETE", `users/${user.id}`), t("toast.deleted", { name }), reload);
   }
@@ -84,7 +89,8 @@ export function AdminUsers({ role }: { role: Role }) {
         <button type="button" className={`${primaryButton} ml-auto`} onClick={() => setEditing("new")}>+ {t(`${text}.add`)}</button>
       </div>
 
-      <div className="app-panel overflow-hidden">
+      {data ? <p className="text-sm text-[var(--muted)]">{t("users.total", { count: data.total })}</p> : null}
+      <div ref={listRef} className="app-panel scroll-mt-4 overflow-hidden">
         <div className={`hidden gap-4 border-b border-[var(--border)] px-6 py-4 text-xs font-semibold text-[var(--muted)] lg:grid ${columns}`}>
           <span>{t("users.name")}</span>
           {isAdminList ? <span>{t("users.createdAt")}</span> : <><span className="text-right">{t("users.attempts")}</span><span className="text-right">{t("users.average")}</span><span>{t("users.lastActive")}</span></>}
@@ -95,7 +101,7 @@ export function AdminUsers({ role }: { role: Role }) {
             {rows.map((user) => (
               <li key={user.id} className={`grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 px-5 py-4 text-sm lg:px-6 ${columns}`}>
                 <div className="min-w-0">
-                  <p className="truncate font-semibold">{isAdminList ? user.name ?? "—" : <button type="button" className="truncate text-left hover:text-[var(--primary-bright)] hover:underline" onClick={() => setViewing(user.id)}>{user.name ?? "—"}</button>}{user.id === currentUserId ? <span className="ml-2 text-xs font-normal text-[var(--muted)]">({t("users.you")})</span> : null}</p>
+                  <p className="truncate font-semibold">{isAdminList ? localizedName(user, locale) ?? "—" : <button type="button" className="truncate text-left hover:text-[var(--primary-bright)] hover:underline" onClick={() => setViewing(user.id)}>{localizedName(user, locale) ?? "—"}</button>}{user.id === currentUserId ? <span className="ml-2 text-xs font-normal text-[var(--muted)]">({t("users.you")})</span> : null}</p>
                   <p className="truncate text-xs text-[var(--muted)]">{user.email}{user.username ? ` · @${user.username}` : ""}</p>
                   {isAdminList ? null : (
                     <div className="mt-1 flex flex-wrap gap-1.5">
@@ -132,6 +138,7 @@ export function AdminUsers({ role }: { role: Role }) {
           </ul>
         )}
       </div>
+      {data ? <ListPagination data={data} onChange={goToPage} /> : null}
 
       {viewing !== null ? <StudentActivity userId={viewing} onClose={() => setViewing(null)} /> : null}
       {editing !== null ? <UserEditor user={editing} role={role} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); reload(); }} /> : null}
@@ -145,6 +152,7 @@ function UserEditor({ user, role, onClose, onSaved }: { user: User | "new"; role
   const text = role === "ADMIN" ? "admins" : "users";
   const form = useFormState({
     name: isNew ? "" : user.name ?? "",
+    nameEn: isNew ? "" : user.nameEn ?? "",
     email: isNew ? "" : user.email,
     username: isNew ? "" : user.username ?? "",
     password: "",
@@ -177,6 +185,7 @@ function UserEditor({ user, role, onClose, onSaved }: { user: User | "new"; role
     >
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label={t("users.name")}><input className={inputClass} value={values.name} onChange={(event) => set("name", event.target.value)} /></Field>
+        <Field label={t("users.nameEn")}><input className={inputClass} value={values.nameEn} onChange={(event) => set("nameEn", event.target.value)} placeholder={t("users.nameEnHint")} /></Field>
         <Field label={t("users.username")}><input className={inputClass} value={values.username} onChange={(event) => set("username", event.target.value)} /></Field>
         <Field label={t("users.email")}><input type="email" className={inputClass} value={values.email} onChange={(event) => set("email", event.target.value)} /></Field>
         <Field label={isNew ? t("users.password") : t("users.newPassword")}><input type="password" autoComplete="new-password" className={inputClass} value={values.password} onChange={(event) => set("password", event.target.value)} /></Field>

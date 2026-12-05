@@ -7,6 +7,7 @@ import { useAuth } from "@/auth/useAuth";
 import { PortalGuard } from "@/components/layout/PortalGuard";
 import { PageErrorState, PageLoadingState } from "@/components/ui/PageState";
 import { useLocale, useTranslations } from "next-intl";
+import { localizedName } from "@/lib/display-name";
 import { DashboardHeader } from "@/modules/dashboard/components/DashboardHeader";
 import { DashboardHero } from "@/modules/dashboard/components/DashboardHero";
 import { DashboardMetrics, PassRate } from "@/modules/dashboard/components/DashboardMetrics";
@@ -258,7 +259,7 @@ export default function Home() {
 			<div className="app-shell">
 				<DashboardHeader />
 				<main className="mx-auto w-full max-w-[1225px] space-y-6 px-5 py-8 md:px-8 md:py-10">
-					<DashboardHero name={dashboard.user.name} onStartExam={openRandomExam} examTrack={trackFilter} examSchedule={dashboard.examSchedule} latestScore={dashboard.stats.latestScore} streakDays={dashboard.stats.streakDays} />
+					<DashboardHero name={localizedName(dashboard.user, locale)} onStartExam={openRandomExam} examTrack={trackFilter} examSchedule={dashboard.examSchedule} latestScore={dashboard.stats.latestScore} streakDays={dashboard.stats.streakDays} />
 					<section className="grid gap-4 lg:grid-cols-[1.55fr_0.85fr]">
 						<div className="space-y-4">{pausedExam ? <section className="flex flex-col gap-4 rounded-[18px] border-2 border-[#a83d0f] bg-[#180c0b] p-6 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0"><p className="truncate text-base font-bold">🏫 {t("pausedExamTitle", { title: pausedExam.title })}</p><p className="mt-2 text-sm text-[var(--muted)]">{t("pausedExamDescription")}</p></div><div className="flex shrink-0 gap-2"><button type="button" onClick={discardPausedExam} className="rounded-xl border border-[var(--border)] px-4 py-3 text-sm font-semibold">{t("discardPausedExam")}</button><button type="button" onClick={continuePausedExam} className="rounded-xl bg-[#f28a18] px-5 py-3 text-sm font-bold text-[#241a0a]">{t("continuePausedExam")} →</button></div></section> : null}<section className="app-panel flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between"><div><p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--primary-bright)]">Daily challenge</p><h2 className="mt-1 font-bold">{t("dailyChallenge")}</h2><p className="mt-1 text-xs text-[var(--muted)]">{t("dailyDescription")}</p></div><button type="button" onClick={() => void startDaily()} disabled={startingDaily} className="shrink-0 rounded-lg bg-[var(--primary)] px-5 py-2.5 text-center text-xs font-semibold text-white transition hover:bg-[var(--primary-bright)] disabled:cursor-wait disabled:opacity-60">{startingDaily ? t("startingPractice") : `${t("startChallenge")} →`}</button></section><DashboardMetrics stats={dashboard.stats} /></div>
 						<PassRate stats={dashboard.stats} />

@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 
+import { ListPagination, usePageState } from "@/components/ui/Pagination";
+import type { Paged } from "@/lib/pagination";
 import type { ExamTrack } from "@/modules/dashboard/types/dashboard.types";
 import {
   AdminModal, Chip, useAdminAction, useConfirmDelete, dangerButton, Field, ghostButton, inputClass, primaryButton, sendAdmin, TableState, useAdminData, useFormState, useValidator,
@@ -21,11 +23,16 @@ const TRACKS: { value: ExamTrack; key: "administrationSets" | "evidenceSets" | "
 export function AdminCatalog() {
   const t = useTranslations("admin");
   const tDashboard = useTranslations("dashboard");
-  const exams = useAdminData<Exam[]>("exams");
-  const subjects = useAdminData<Subject[]>("subjects");
+  const { page: examPage, goToPage: goToExamPage, listRef: examListRef } = usePageState();
+  const { page: subjectPage, goToPage: goToSubjectPage, listRef: subjectListRef } = usePageState();
+  const exams = useAdminData<Paged<Exam>>(`exams?page=${examPage}`);
+  const subjects = useAdminData<Paged<Subject>>(`subjects?page=${subjectPage}`);
+  // วิชาทั้งหมด: ชื่อวิชาบนการ์ดชุดข้อสอบ และตัวเลือกในฟอร์มชุดข้อสอบ
+  const allSubjects = useAdminData<Subject[]>("subjects");
+  const reloadSubjects = () => { subjects.reload(); allSubjects.reload(); };
   const [editingExam, setEditingExam] = useState<Exam | "new" | null>(null);
   const [editingSubject, setEditingSubject] = useState<Subject | "new" | null>(null);
-  const subjectName = new Map((subjects.data ?? []).map((subject) => [subject.id, subject.name]));
+  const subjectName = new Map((allSubjects.data ?? []).map((subject) => [subject.id, subject.name]));
 
   const runAction = useAdminAction();
 
@@ -41,12 +48,13 @@ export function AdminCatalog() {
       <section className="space-y-4">
         <div className="flex flex-wrap items-center gap-3">
           <h2 className="text-lg font-bold">{t("exams.title")}</h2>
+          {exams.data ? <span className="text-sm text-[var(--muted)]">{t("exams.total", { count: exams.data.total })}</span> : null}
           <button type="button" className={primaryButton} onClick={() => setEditingExam("new")}>+ {t("exams.add")}</button>
         </div>
-        <div className="app-panel overflow-hidden">
-          {!exams.data ? <TableState error={!!exams.error}>{exams.error ?? t("loading")}</TableState> : exams.data.length === 0 ? <TableState>{t("empty")}</TableState> : (
+        <div ref={examListRef} className="app-panel scroll-mt-4 overflow-hidden">
+          {!exams.data ? <TableState error={!!exams.error}>{exams.error ?? t("loading")}</TableState> : exams.data.items.length === 0 ? <TableState>{t("empty")}</TableState> : (
             <ul className="divide-y divide-[var(--border)]">
-              {exams.data.map((exam) => (
+              {exams.data.items.map((exam) => (
                 <li key={exam.id} className="flex flex-col gap-3 px-5 py-4 md:flex-row md:items-center">
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold">{exam.title}</p>
@@ -67,33 +75,36 @@ export function AdminCatalog() {
             </ul>
           )}
         </div>
+        {exams.data ? <ListPagination data={exams.data} onChange={goToExamPage} /> : null}
       </section>
 
       <section className="space-y-4">
         <div className="flex flex-wrap items-center gap-3">
           <h2 className="text-lg font-bold">{t("subjects.title")}</h2>
+          {subjects.data ? <span className="text-sm text-[var(--muted)]">{t("subjects.total", { count: subjects.data.total })}</span> : null}
           <button type="button" className={primaryButton} onClick={() => setEditingSubject("new")}>+ {t("subjects.add")}</button>
         </div>
-        <div className="app-panel overflow-hidden">
-          {!subjects.data ? <TableState error={!!subjects.error}>{subjects.error ?? t("loading")}</TableState> : subjects.data.length === 0 ? <TableState>{t("empty")}</TableState> : (
+        <div ref={subjectListRef} className="app-panel scroll-mt-4 overflow-hidden">
+          {!subjects.data ? <TableState error={!!subjects.error}>{subjects.error ?? t("loading")}</TableState> : subjects.data.items.length === 0 ? <TableState>{t("empty")}</TableState> : (
             <ul className="divide-y divide-[var(--border)]">
-              {subjects.data.map((subject) => (
+              {subjects.data.items.map((subject) => (
                 <li key={subject.id} className="flex items-center gap-3 px-5 py-4">
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold">{subject.name}</p>
                     <p className="mt-1 text-xs text-[var(--muted)]">{t("subjects.meta", { questions: subject.questionCount, exams: subject.examCount })}{subject.description ? ` · ${subject.description}` : ""}</p>
                   </div>
                   <button type="button" className={ghostButton} onClick={() => setEditingSubject(subject)}>{t("edit")}</button>
-                  <button type="button" className={dangerButton} onClick={() => void remove(`subjects/${subject.id}`, subject.name, subjects.reload)}>{t("delete")}</button>
+                  <button type="button" className={dangerButton} onClick={() => void remove(`subjects/${subject.id}`, subject.name, reloadSubjects)}>{t("delete")}</button>
                 </li>
               ))}
             </ul>
           )}
         </div>
+        {subjects.data ? <ListPagination data={subjects.data} onChange={goToSubjectPage} /> : null}
       </section>
 
-      {editingExam !== null ? <ExamEditor exam={editingExam} subjects={subjects.data ?? []} onClose={() => setEditingExam(null)} onSaved={() => { setEditingExam(null); exams.reload(); subjects.reload(); }} /> : null}
-      {editingSubject !== null ? <SubjectEditor subject={editingSubject} onClose={() => setEditingSubject(null)} onSaved={() => { setEditingSubject(null); subjects.reload(); exams.reload(); }} /> : null}
+      {editingExam !== null ? <ExamEditor exam={editingExam} subjects={allSubjects.data ?? []} onClose={() => setEditingExam(null)} onSaved={() => { setEditingExam(null); exams.reload(); reloadSubjects(); }} /> : null}
+      {editingSubject !== null ? <SubjectEditor subject={editingSubject} onClose={() => setEditingSubject(null)} onSaved={() => { setEditingSubject(null); reloadSubjects(); exams.reload(); }} /> : null}
     </div>
   );
 }

@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 
 import { UploadOutlined } from "@ant-design/icons";
 
-import { Pagination } from "@/components/ui/Pagination";
+import { ListPagination, usePageState } from "@/components/ui/Pagination";
+import type { Paged } from "@/lib/pagination";
 import { ImportQuestions } from "@/modules/admin/ImportQuestions";
 import {
   AdminModal, adminApi, Chip, useAdminAction, useConfirmDelete, dangerButton, Field, ghostButton, inputClass, primaryButton, sendAdmin, TableState, useAdminData, useFormState, useValidator,
@@ -13,7 +14,7 @@ import {
 
 type Difficulty = "EASY" | "MEDIUM" | "HARD";
 type QuestionRow = { id: number; question: string; difficulty: Difficulty; isActive: boolean; subject: string; exams: string[]; choiceCount: number; answerCount: number };
-type QuestionPage = { total: number; page: number; pageSize: number; items: QuestionRow[] };
+type QuestionPage = Paged<QuestionRow>;
 type QuestionForm = { question: string; explanation: string; difficulty: Difficulty; isActive: boolean; subjectId: number; examIds: number[]; choices: { id?: number; text: string; isCorrect: boolean }[] };
 type Option = { id: number; name?: string; title?: string };
 
@@ -22,7 +23,7 @@ const difficultyTone = { EASY: "success", MEDIUM: "warning", HARD: "danger" } as
 
 export function AdminQuestions() {
   const t = useTranslations("admin");
-  const [filters, setFilters] = useState({ q: "", subjectId: "", examId: "", difficulty: "", status: "", page: 1 });
+  const [filters, setFilters] = useState({ q: "", subjectId: "", examId: "", difficulty: "", status: "" });
   const [search, setSearch] = useState("");
   const [editing, setEditing] = useState<number | "new" | null>(null);
   const [importing, setImporting] = useState(false);
@@ -31,20 +32,15 @@ export function AdminQuestions() {
 
   // พิมพ์ค้นหาแล้วรอ 300ms ค่อยยิง API
   useEffect(() => {
-    const timer = setTimeout(() => setFilters((current) => (current.q === search ? current : { ...current, q: search, page: 1 })), 300);
+    const timer = setTimeout(() => setFilters((current) => (current.q === search ? current : { ...current, q: search })), 300);
     return () => clearTimeout(timer);
   }, [search]);
 
-  const query = new URLSearchParams(Object.entries(filters).filter(([, value]) => value !== "").map(([key, value]) => [key, String(value)]));
+  // เปลี่ยนตัวกรอง/คำค้นแล้วกลับไปหน้า 1
+  const { page, goToPage, listRef } = usePageState(JSON.stringify(filters));
+  const query = new URLSearchParams([...Object.entries(filters).filter(([, value]) => value !== ""), ["page", String(page)]]);
   const { data, error, reload } = useAdminData<QuestionPage>(`questions?${query}`);
-  const setFilter = (key: keyof typeof filters, value: string) => setFilters((current) => ({ ...current, [key]: value, page: 1 }));
-  const pageCount = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1;
-  const listRef = useRef<HTMLDivElement>(null);
-
-  function goToPage(page: number) {
-    setFilters((current) => ({ ...current, page }));
-    listRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }
+  const setFilter = (key: keyof typeof filters, value: string) => setFilters((current) => ({ ...current, [key]: value }));
 
   const runAction = useAdminAction();
 
@@ -90,6 +86,7 @@ export function AdminQuestions() {
         </select>
       </div>
 
+      {data ? <p className="text-sm text-[var(--muted)]">{t("questions.total", { count: data.total })}</p> : null}
       <div ref={listRef} className="app-panel scroll-mt-4 overflow-hidden">
         {!data ? <TableState error={!!error}>{error ?? t("loading")}</TableState> : data.items.length === 0 ? <TableState>{t("empty")}</TableState> : (
           <ul className="divide-y divide-[var(--border)]">
@@ -117,13 +114,8 @@ export function AdminQuestions() {
         )}
       </div>
 
-      {data ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-[var(--muted)]">
-          <span>{data.total === 0 ? t("questions.total", { count: 0 }) : t("questions.range", { from: (data.page - 1) * data.pageSize + 1, to: Math.min(data.page * data.pageSize, data.total), total: data.total })}</span>
-          {/* ใช้หน้าที่เซิร์ฟเวอร์ตอบกลับ (อาจถูกปรับลงถ้าหน้าที่ขอเกินหน้าสุดท้าย) */}
-          <Pagination page={data.page} pageCount={pageCount} onChange={goToPage} />
-        </div>
-      ) : null}
+      {/* ใช้หน้าที่เซิร์ฟเวอร์ตอบกลับ (อาจถูกปรับลงถ้าหน้าที่ขอเกินหน้าสุดท้าย) */}
+      {data ? <ListPagination data={data} onChange={goToPage} summary={(range) => t("questions.range", range)} /> : null}
 
       {importing ? <ImportQuestions subjectNames={subjects.map((subject) => subject.name ?? "")} examTitles={exams.map((exam) => exam.title ?? "")} onClose={() => setImporting(false)} onImported={() => { setImporting(false); reload(); }} /> : null}
       {editing !== null ? <QuestionEditor id={editing} subjects={subjects} exams={exams} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); reload(); }} /> : null}

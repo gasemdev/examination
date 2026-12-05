@@ -47,9 +47,10 @@ console.log(`✅ Demo user created: ${user.email}`);
   // บัญชีผู้ดูแลสำหรับทดลองหน้า /admin (รหัสผ่านเดียวกับบัญชีนักเรียนทดลอง)
   const admin = await prisma.user.upsert({
     where: { email: "admin@example.com" },
-    update: { role: "ADMIN", approvedAt: new Date() },
+    update: { role: "ADMIN", approvedAt: new Date(), nameEn: "Administrator" },
     create: {
       name: "ผู้ดูแลระบบ",
+      nameEn: "Administrator",
       email: "admin@example.com",
       username: "admin",
       passwordHash: demoPasswordHash,

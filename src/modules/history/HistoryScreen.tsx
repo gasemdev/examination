@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
+import { ListPagination, usePageState } from "@/components/ui/Pagination";
+import type { Paged } from "@/lib/pagination";
 import { DashboardHeader } from "@/modules/dashboard/components/DashboardHeader";
 import { formatAttemptTitle } from "@/modules/exam/utils/attempt-title";
 
@@ -37,7 +39,9 @@ export function HistoryScreen() {
   const t = useTranslations("history");
   const tCommon = useTranslations("common");
   const locale = useLocale();
-  const [items, setItems] = useState<HistoryItem[] | null>(null);
+  const [data, setData] = useState<Paged<HistoryItem> | null>(null);
+  const { page, goToPage, listRef } = usePageState<HTMLElement>();
+  const items = data?.items ?? null;
   const router = useRouter();
 
   // กลับหน้าก่อนหน้า ถ้าเปิดหน้านี้ตรง ๆ (ไม่มีหน้าก่อนในแอป) ให้ไปหน้าหลัก
@@ -49,14 +53,16 @@ export function HistoryScreen() {
   const [error, setError] = useState(false);
 
   useEffect(() => {
-    fetch("/api/history", { credentials: "include" })
+    let cancelled = false;
+    fetch(`/api/history?page=${page}`, { credentials: "include" })
       .then((response) => {
         if (!response.ok) throw new Error("history");
-        return response.json() as Promise<{ attempts: HistoryItem[] }>;
+        return response.json() as Promise<Paged<HistoryItem>>;
       })
-      .then((data) => setItems(data.attempts))
-      .catch(() => setError(true));
-  }, []);
+      .then((result) => { if (!cancelled) setData(result); })
+      .catch(() => { if (!cancelled) setError(true); });
+    return () => { cancelled = true; };
+  }, [page]);
 
   function formatDay(dateText: string) {
     const days = daysAgo(dateText);
@@ -95,7 +101,8 @@ export function HistoryScreen() {
         ) : items.length === 0 ? (
           <div className="app-panel p-8 text-center"><p className="text-sm text-[var(--muted)]">{t("empty")}</p><Link href={`/${locale}#exams`} className="mt-4 inline-block rounded-xl bg-[var(--primary)] px-5 py-2.5 text-sm font-bold text-white">{t("goToExams")}</Link></div>
         ) : (
-          <section className="app-panel overflow-hidden">
+          <>
+          <section ref={listRef} className="app-panel scroll-mt-4 overflow-hidden">
             {/* หัวตาราง (จอกว้าง) */}
             <div className="hidden grid-cols-[110px_1fr_120px_150px_90px_80px] gap-4 border-b border-[var(--border)] px-6 py-4 text-xs font-semibold text-[var(--muted)] md:grid">
               <span>{t("colDate")}</span><span>{t("colSet")}</span><span>{t("colMode")}</span><span className="text-right">{t("colScore")}</span><span>{t("colResult")}</span><span className="text-right">{t("colTime")}</span>
@@ -119,6 +126,8 @@ export function HistoryScreen() {
               })}
             </ul>
           </section>
+          {data ? <ListPagination data={data} onChange={goToPage} /> : null}
+          </>
         )}
       </main>
     </div>

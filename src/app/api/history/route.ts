@@ -3,13 +3,14 @@ import { NextResponse } from "next/server";
 import { attemptTitle } from "@/lib/attempt-questions";
 import { enforceExamRules } from "@/lib/attempt-submit";
 import { getSessionUser } from "@/lib/auth";
+import { pageWindow, paged, requestedPage } from "@/lib/pagination";
 import { prisma } from "@/lib/prisma";
 
 /** เกณฑ์ผ่าน (ร้อยละ) ใช้ตรงกับหน้าผลสอบ */
 const PASS_PERCENT = 60;
 
-/** ประวัติการทำข้อสอบที่ส่งแล้วของผู้ใช้ ล่าสุดก่อน */
-export async function GET() {
+/** ประวัติการทำข้อสอบที่ส่งแล้วของผู้ใช้ ล่าสุดก่อน แบ่งหน้าด้วย ?page= (ไม่ส่ง = หน้าแรก) */
+export async function GET(request: Request) {
   try {
     const current = await getSessionUser();
     if (!current) {
@@ -24,9 +25,14 @@ export async function GET() {
     });
     for (const openAttempt of openExamAttempts) await enforceExamRules(openAttempt.id);
 
+    const where = { userId, completedAt: { not: null } };
+    const total = await prisma.examAttempt.count({ where });
+    const { page, skip, take } = pageWindow(requestedPage(new URL(request.url).searchParams) ?? 1, total);
     const attempts = await prisma.examAttempt.findMany({
-      where: { userId, completedAt: { not: null } },
-      orderBy: { completedAt: "desc" },
+      where,
+      orderBy: [{ completedAt: "desc" }, { id: "desc" }],
+      skip,
+      take,
       select: {
         id: true,
         mode: true,
@@ -45,7 +51,7 @@ export async function GET() {
 
     return NextResponse.json({
       passPercent: PASS_PERCENT,
-      attempts: attempts.map((attempt) => {
+      ...paged(attempts.map((attempt) => {
         const totalQuestions = attempt.questionIds.length || attempt.exam._count.questions;
         const score = attempt.score ?? 0;
         return {
@@ -63,7 +69,7 @@ export async function GET() {
           completedAt: attempt.completedAt,
           durationSeconds: Math.max(0, Math.round((attempt.completedAt!.getTime() - attempt.startedAt.getTime()) / 1000)),
         };
-      }),
+      }), total, page),
     });
   } catch (error) {
     console.error("GET /api/history error:", error);

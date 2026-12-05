@@ -118,7 +118,7 @@ export async function GET() {
     });
 
     return NextResponse.json({
-      user: { id: current.user.id, name: current.user.name, email: current.user.email },
+      user: { id: current.user.id, name: current.user.name, nameEn: current.user.nameEn ?? null, email: current.user.email },
       // วันสอบจริงของแต่ละสาย (แอดมินตั้งได้) ใช้กับตัวนับถอยหลัง
       examSchedule: await getExamSchedule(),
       stats: {

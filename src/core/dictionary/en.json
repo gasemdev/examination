@@ -28,6 +28,8 @@
     "registerTitle": "Create account",
     "name": "Display name",
     "namePlaceholder": "e.g. Alex Smith",
+    "nameEn": "English name (optional)",
+    "nameEnPlaceholder": "e.g. Alex Smith",
     "email": "Email",
     "emailPlaceholder": "you@example.com",
     "username": "Username (optional)",
@@ -72,7 +74,9 @@
     "pendingApproval": "This account is awaiting administrator approval. You can log in once it's approved.",
     "registeredPending": "Account created! It's awaiting administrator approval. Once approved, log in with the email and password you set.",
     "resetPending": "Your new password is saved. The account is still awaiting approval, so you can log in once it's approved.",
-    "accountRejected": "This account was not approved by an administrator. If you think this is a mistake, please contact an administrator."
+    "accountRejected": "This account was not approved by an administrator. If you think this is a mistake, please contact an administrator.",
+    "privacyLink": "Privacy Policy",
+    "termsLink": "Terms of Service"
   },
   "dashboard": {
     "subjectOrderedNote": "Ordered by subject",
@@ -346,7 +350,9 @@
       "ADMINISTRATION": "Administration track",
       "FORENSIC": "Forensic track",
       "OPERATIONS": "Operations track"
-    }
+    },
+    "privacyLink": "Privacy Policy",
+    "termsLink": "Terms of Service"
   },
   "common": {
     "loading": "Loading...",
@@ -363,6 +369,7 @@
     "pagination": "Pagination",
     "previousPage": "Previous page",
     "nextPage": "Next page",
+    "range": "Showing {from}–{to} of {total}",
     "setPassword": "Set password",
     "changePassword": "Change password",
     "setPasswordHint": "This account was created with Google. Set a password to also log in with your email or username.",
@@ -488,6 +495,7 @@
     },
     "exams": {
       "title": "Exam sets",
+      "total": "{count, plural, one {# exam set} other {# exam sets}}",
       "add": "Add exam set",
       "editTitle": "Edit exam set",
       "meta": "{questions} questions · taken {attempts} times",
@@ -504,6 +512,7 @@
     },
     "subjects": {
       "title": "Subjects",
+      "total": "{count, plural, one {# subject} other {# subjects}}",
       "add": "Add subject",
       "editTitle": "Edit subject",
       "name": "Subject name",
@@ -511,9 +520,12 @@
     },
     "users": {
       "search": "Search name, email or username...",
+      "total": "{count, plural, one {# account} other {# accounts}}",
       "add": "Add student",
       "editTitle": "Edit student",
       "name": "Name",
+      "nameEn": "English name",
+      "nameEnHint": "Shown when the language is English",
       "username": "Username",
       "email": "Email",
       "attempts": "Attempts",
@@ -674,5 +686,131 @@
     },
     "close": "Close",
     "overview_pending": "{count} students awaiting approval"
+  },
+  "legal": {
+    "privacyTitle": "Privacy Policy",
+    "termsTitle": "Terms of Service",
+    "updated": "Effective 5 December 2026",
+    "back": "← Back to home",
+    "contactTitle": "Contact us",
+    "contactEmail": "For questions or to exercise your rights over your data, contact us at <link>{email}</link>",
+    "contactFallback": "For questions or to exercise your rights over your data, contact the Examio administrators",
+    "privacyIntro": "Examio (\"we\") provides online practice for the Thai police non-commissioned officer exam. This policy explains what personal data we collect, how we use it, and your rights under Thailand's Personal Data Protection Act B.E. 2562 (PDPA).",
+    "privacySections": [
+      {
+        "heading": "Data we collect",
+        "items": [
+          "Account data: display name, English name (if provided), email and username",
+          "Password: stored as a one-way hash; we never see your actual password",
+          "When you sign in with Google: your email, name and Google account ID. We never receive your Google password or access anything else in your Google account",
+          "Usage data: exam attempts, answers, scores, time spent and bookmarked questions",
+          "During timed exam mode, we record whether you leave the exam page, to apply the automatic submission rules"
+        ]
+      },
+      {
+        "heading": "How we use it",
+        "items": [
+          "To create and authenticate your account, and let administrators approve sign-ups",
+          "To save your results and show statistics, history and subjects to practise",
+          "To send necessary emails, such as password reset links",
+          "To keep the service secure and fix problems"
+        ]
+      },
+      {
+        "heading": "Sharing",
+        "items": [
+          "We do not sell or rent your personal data",
+          "Examio administrators can see your account and exam results to approve accounts and support users",
+          "We use third-party providers only as needed, such as Google for sign-in, an email delivery provider, and hosting and database providers",
+          "We may disclose data where required by law"
+        ]
+      },
+      {
+        "heading": "Cookies and browser storage",
+        "items": [
+          "A sign-in (session) cookie that is required for the service and expires within 7 days",
+          "A short-lived cookie during Google sign-in to prevent forged requests",
+          "Preferences in your browser, such as language, light or dark theme, selected exam track and paused exams",
+          "We do not use advertising or third-party tracking cookies"
+        ]
+      },
+      {
+        "heading": "Retention",
+        "items": [
+          "We keep your data for as long as your account is active",
+          "When an account is deleted, it is first moved to a deleted list, and permanently removed once no longer needed"
+        ]
+      },
+      {
+        "heading": "Your rights",
+        "items": [
+          "Access or obtain a copy of your personal data",
+          "Correct inaccurate data",
+          "Request deletion of your account and data",
+          "Object to or restrict processing, and complain to the Personal Data Protection Committee"
+        ]
+      },
+      {
+        "heading": "Changes to this policy",
+        "items": [
+          "We may update this policy from time to time and will show the latest effective date on this page"
+        ]
+      }
+    ],
+    "termsIntro": "These terms apply to all use of Examio. By signing up or using the service, you agree to them.",
+    "termsSections": [
+      {
+        "heading": "The service",
+        "items": [
+          "Examio is a practice tool for preparing for the Thai police non-commissioned officer exam",
+          "Questions and answers are for practice only. They are not the real exam, and we do not guarantee real exam results",
+          "Examio is not part of, or endorsed by, the Royal Thai Police or any exam authority"
+        ]
+      },
+      {
+        "heading": "Accounts",
+        "items": [
+          "New accounts must be approved by an administrator before use, and may be declined",
+          "You must provide accurate information and keep your password safe",
+          "Each account is for one person. Do not share or resell accounts",
+          "The demo account is shared and limited to the exam sets assigned to it"
+        ]
+      },
+      {
+        "heading": "Prohibited use",
+        "items": [
+          "Copying, downloading or publishing questions and answers in bulk for use elsewhere",
+          "Using automated tools, or attempting to access the system without permission",
+          "Anything that disrupts or damages the service"
+        ]
+      },
+      {
+        "heading": "Plans and payment",
+        "items": [
+          "Plan prices and durations are as shown on the website at the time of purchase",
+          "Access belongs only to the account that purchased it"
+        ]
+      },
+      {
+        "heading": "Intellectual property",
+        "items": [
+          "Questions, answers and site content belong to Examio or their owners, and are for personal practice only"
+        ]
+      },
+      {
+        "heading": "Suspension and liability",
+        "items": [
+          "We may suspend or delete accounts that break these terms",
+          "We aim to keep the service available, but do not guarantee it will be uninterrupted or error-free"
+        ]
+      },
+      {
+        "heading": "Changes to these terms",
+        "items": [
+          "We may change these terms. Continuing to use the service after a change means you accept the new terms",
+          "These terms are governed by Thai law"
+        ]
+      }
+    ]
   }
 }

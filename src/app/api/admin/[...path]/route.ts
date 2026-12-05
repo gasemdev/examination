@@ -6,6 +6,7 @@ import { getExamSchedule, getWeeklyGoal, last7Days, MAX_WEEKLY_GOAL, setExamSche
 import { attemptTitle } from "@/lib/attempt-questions";
 import { loadAttemptResult } from "@/lib/attempt-result";
 import { DEMO_EMAIL, getAdminUser, hashPassword, type AuthUser } from "@/lib/auth";
+import { pageWindow, paged, requestedPage } from "@/lib/pagination";
 import { prisma } from "@/lib/prisma";
 import { parseQuestions, pdfLines } from "@/lib/question-pdf";
 
@@ -31,7 +32,6 @@ import { parseQuestions, pdfLines } from "@/lib/question-pdf";
 z.config(z.locales.th());
 
 const PASS_PERCENT = 60;
-const PAGE_SIZE = 10;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 type Context = { params: Promise<{ path: string[] }> };
@@ -78,6 +78,7 @@ const subjectSchema = z.object({
 
 const userSchema = z.object({
   name: z.string().trim().nullish(),
+  nameEn: z.string().trim().nullish(),
   email: z.email(),
   username: z.string().trim().nullish().transform((value) => value || null),
   password: z.string().min(6).optional().or(z.literal("").transform(() => undefined)),
@@ -92,7 +93,7 @@ const userSchema = z.object({
 const FIELD_LABELS: Record<string, string> = {
   question: "โจทย์", explanation: "คำอธิบายเฉลย", difficulty: "ความยาก", subjectId: "วิชา", examIds: "ชุดข้อสอบ", choices: "ตัวเลือก",
   title: "ชื่อชุด", description: "คำอธิบาย", duration: "เวลาสอบ", tracks: "สาย", subjectIds: "วิชาในชุด",
-  name: "ชื่อ", email: "อีเมล", username: "Username", password: "รหัสผ่าน", role: "ประเภทบัญชี", weeklyGoal: "เป้าหมายประจำสัปดาห์", examSchedule: "วันสอบจริง",
+  name: "ชื่อ", nameEn: "ชื่อภาษาอังกฤษ", email: "อีเมล", username: "Username", password: "รหัสผ่าน", role: "ประเภทบัญชี", weeklyGoal: "เป้าหมายประจำสัปดาห์", examSchedule: "วันสอบจริง",
 };
 
 async function parseBody<T>(request: NextRequest, schema: z.ZodType<T>): Promise<{ data: T } | { error: NextResponse }> {
@@ -204,7 +205,7 @@ const getStats: Handler = async () => {
 
 const listQuestions: Handler = async ({ request }) => {
   const params = request.nextUrl.searchParams;
-  const requestedPage = Math.max(1, Number(params.get("page")) || 1);
+  const askedPage = requestedPage(params) ?? 1;
   const search = params.get("q")?.trim();
   const subjectId = Number(params.get("subjectId")) || undefined;
   const examId = Number(params.get("examId")) || undefined;
@@ -220,14 +221,13 @@ const listQuestions: Handler = async ({ request }) => {
     exams: params.get("examId") === "none" ? { none: { exam: LIVE } } : examId ? { some: { examId } } : undefined,
     question: search ? { contains: search, mode: "insensitive" } : undefined,
   };
-  // หน้าที่ขอเกินหน้าสุดท้าย (เช่น เพิ่งลบข้อสุดท้ายของหน้านั้น) ให้ใช้หน้าสุดท้ายแทน
   const total = await prisma.question.count({ where });
-  const page = Math.min(requestedPage, Math.max(1, Math.ceil(total / PAGE_SIZE)));
+  const { page, skip, take } = pageWindow(askedPage, total);
   const items = await prisma.question.findMany({
     where,
     orderBy: [{ updatedAt: "desc" }, { id: "desc" }], // เพิ่มหรือแก้ไขล่าสุดก่อน
-    skip: (page - 1) * PAGE_SIZE,
-    take: PAGE_SIZE,
+    skip,
+    take,
     select: {
       id: true, question: true, difficulty: true, isActive: true,
       subject: { select: { name: true } },
@@ -235,11 +235,7 @@ const listQuestions: Handler = async ({ request }) => {
       _count: { select: { choices: true, answers: true } },
     },
   });
-  return json({
-    total,
-    page,
-    pageSize: PAGE_SIZE,
-    items: items.map((item) => ({
+  return json(paged(items.map((item) => ({
       id: item.id,
       question: item.question,
       difficulty: item.difficulty,
@@ -248,8 +244,7 @@ const listQuestions: Handler = async ({ request }) => {
       exams: item.exams.map((link) => link.exam.title),
       choiceCount: item._count.choices,
       answerCount: item._count.answers,
-    })),
-  });
+    })), total, page));
 };
 
 function pickEnum<T extends string>(value: string | null, allowed: readonly T[]) {
@@ -548,10 +543,15 @@ const readQuestionPdf: Handler = async ({ request }) => {
 
 // ---------- exams ----------
 
-const listExams: Handler = async () => {
+/** ?page= แบ่งหน้า (แท็บชุดข้อสอบ) / ไม่ส่ง page = ทั้งหมด (ตัวเลือกในฟอร์มและตัวกรอง) */
+const listExams: Handler = async ({ request }) => {
+  const askedPage = requestedPage(request.nextUrl.searchParams);
+  const total = askedPage === null ? 0 : await prisma.exam.count({ where: LIVE });
+  const window = askedPage === null ? null : pageWindow(askedPage, total);
   const exams = await prisma.exam.findMany({
     where: LIVE,
     orderBy: [{ updatedAt: "desc" }, { id: "desc" }], // เพิ่มหรือแก้ไขล่าสุดก่อน
+    ...(window ? { skip: window.skip, take: window.take } : {}),
     include: { subjects: { select: { subjectId: true } }, _count: { select: { questions: { where: { question: LIVE } }, attempts: true } } },
   });
   // ข้อที่อยู่ในชุดนี้ชุดเดียว: ถ้าลบชุดนี้ นักเรียนจะไม่ได้ข้อเหล่านี้อีก (นักเรียนได้ข้อสอบผ่านชุดเท่านั้น)
@@ -560,7 +560,7 @@ const listExams: Handler = async () => {
   for (const link of links) setCount.set(link.questionId, (setCount.get(link.questionId) ?? 0) + 1);
   const onlyHere = new Map<number, number>();
   for (const link of links) if (setCount.get(link.questionId) === 1) onlyHere.set(link.examId, (onlyHere.get(link.examId) ?? 0) + 1);
-  return json(exams.map((exam) => ({
+  const rows = exams.map((exam) => ({
     id: exam.id,
     title: exam.title,
     description: exam.description,
@@ -570,7 +570,8 @@ const listExams: Handler = async () => {
     questionCount: exam._count.questions,
     attemptCount: exam._count.attempts,
     onlyHereCount: onlyHere.get(exam.id) ?? 0,
-  })));
+  }));
+  return json(window ? paged(rows, total, window.page) : rows);
 };
 
 const createExam: Handler = async ({ request }) => {
@@ -608,19 +609,25 @@ const deleteExam: Handler = async ({ id }) => {
 
 // ---------- subjects ----------
 
-const listSubjects: Handler = async () => {
+/** ?page= แบ่งหน้า (แท็บวิชา) / ไม่ส่ง page = ทั้งหมด (ตัวเลือกในฟอร์มและตัวกรอง) */
+const listSubjects: Handler = async ({ request }) => {
+  const askedPage = requestedPage(request.nextUrl.searchParams);
+  const total = askedPage === null ? 0 : await prisma.subject.count({ where: LIVE });
+  const window = askedPage === null ? null : pageWindow(askedPage, total);
   const subjects = await prisma.subject.findMany({
     where: LIVE,
     orderBy: [{ updatedAt: "desc" }, { id: "desc" }], // เพิ่มหรือแก้ไขล่าสุดก่อน
+    ...(window ? { skip: window.skip, take: window.take } : {}),
     include: { _count: { select: { questions: { where: LIVE }, exams: { where: { exam: LIVE } } } } },
   });
-  return json(subjects.map((subject) => ({
+  const rows = subjects.map((subject) => ({
     id: subject.id,
     name: subject.name,
     description: subject.description,
     questionCount: subject._count.questions,
     examCount: subject._count.exams,
-  })));
+  }));
+  return json(window ? paged(rows, total, window.page) : rows);
 };
 
 const createSubject: Handler = async ({ request }) => {
@@ -651,20 +658,15 @@ const deleteSubject: Handler = async ({ id }) => {
 
 // ---------- users (นักเรียนและผู้ดูแลแยกรายการกัน ประเภทบัญชีกำหนดตอนสร้าง) ----------
 
-const listUsers: Handler = async ({ request }) => {
-  const search = request.nextUrl.searchParams.get("q")?.trim();
-  const role = request.nextUrl.searchParams.get("role") === "ADMIN" ? "ADMIN" : "STUDENT";
-  const users = await prisma.user.findMany({
-    where: search ? { role, ...LIVE, OR: [{ name: { contains: search, mode: "insensitive" } }, { email: { contains: search, mode: "insensitive" } }, { username: { contains: search, mode: "insensitive" } }] } : { role, ...LIVE },
-    orderBy: [{ updatedAt: "desc" }, { id: "desc" }], // เพิ่มหรือแก้ไขล่าสุดก่อน
-    select: {
-      id: true, name: true, email: true, username: true, createdAt: true, approvedAt: true, rejectedAt: true, examAccessRestricted: true,
-      googleId: true, passwordHash: true,
-      examAccess: { where: { exam: LIVE }, select: { examId: true } },
-      attempts: { where: { completedAt: { not: null } }, select: { score: true, completedAt: true } },
-    },
-  });
-  return json(users.map(({ attempts, googleId, passwordHash, examAccess, ...user }) => ({
+const userListSelect = {
+  id: true, name: true, nameEn: true, email: true, username: true, createdAt: true, approvedAt: true, rejectedAt: true, examAccessRestricted: true,
+  googleId: true, passwordHash: true,
+  examAccess: { where: { exam: LIVE }, select: { examId: true } },
+  attempts: { where: { completedAt: { not: null } }, select: { score: true, completedAt: true } },
+} satisfies Prisma.UserSelect;
+
+function toUserRow({ attempts, googleId, passwordHash, examAccess, ...user }: Prisma.UserGetPayload<{ select: typeof userListSelect }>) {
+  return {
     ...user,
     pending: user.approvedAt === null && user.rejectedAt === null,
     rejected: user.approvedAt === null && user.rejectedAt !== null,
@@ -675,7 +677,40 @@ const listUsers: Handler = async ({ request }) => {
     attemptCount: attempts.length,
     averageScore: attempts.length ? Math.round(attempts.reduce((sum, attempt) => sum + (attempt.score ?? 0), 0) / attempts.length) : null,
     lastActiveAt: attempts.reduce<Date | null>((latest, attempt) => (!latest || attempt.completedAt! > latest ? attempt.completedAt : latest), null),
-  })));
+  };
+}
+
+/**
+ * ?page= แบ่งหน้า (แท็บนักเรียน/ผู้ดูแล): บัญชีรออนุมัติขึ้นก่อน แล้วตามด้วยบัญชีอื่น (แก้ไขล่าสุดก่อน)
+ * ?pending=1 เฉพาะรออนุมัติ / ไม่ส่ง page = ทั้งหมด (ตัวเลือกนักเรียนในแท็บกิจกรรม)
+ */
+const listUsers: Handler = async ({ request }) => {
+  const params = request.nextUrl.searchParams;
+  const search = params.get("q")?.trim();
+  const role = params.get("role") === "ADMIN" ? "ADMIN" : "STUDENT";
+  const where: Prisma.UserWhereInput = search
+    ? { role, ...LIVE, OR: [{ name: { contains: search, mode: "insensitive" } }, { nameEn: { contains: search, mode: "insensitive" } }, { email: { contains: search, mode: "insensitive" } }, { username: { contains: search, mode: "insensitive" } }] }
+    : { role, ...LIVE };
+  const orderBy: Prisma.UserOrderByWithRelationInput[] = [{ updatedAt: "desc" }, { id: "desc" }]; // เพิ่มหรือแก้ไขล่าสุดก่อน
+
+  const askedPage = requestedPage(params);
+  if (askedPage === null) {
+    return json((await prisma.user.findMany({ where, orderBy, select: userListSelect })).map(toUserRow));
+  }
+
+  const pendingWhere: Prisma.UserWhereInput = { AND: [where, { approvedAt: null, rejectedAt: null }] };
+  const otherWhere: Prisma.UserWhereInput = { AND: [where, { NOT: { approvedAt: null, rejectedAt: null } }] };
+  const pendingOnly = params.get("pending") === "1";
+  const [pendingCount, otherCount] = await Promise.all([prisma.user.count({ where: pendingWhere }), pendingOnly ? 0 : prisma.user.count({ where: otherWhere })]);
+  const total = pendingCount + otherCount;
+  const { page, skip, take } = pageWindow(askedPage, total);
+  // หน้านี้อาจคร่อมทั้งส่วนรออนุมัติและส่วนที่เหลือ
+  const pendingRows = skip < pendingCount ? await prisma.user.findMany({ where: pendingWhere, orderBy, skip, take, select: userListSelect }) : [];
+  const otherTake = take - pendingRows.length;
+  const otherRows = !pendingOnly && otherTake > 0
+    ? await prisma.user.findMany({ where: otherWhere, orderBy, skip: Math.max(0, skip - pendingCount), take: otherTake, select: userListSelect })
+    : [];
+  return json({ ...paged([...pendingRows, ...otherRows].map(toUserRow), total, page), pendingCount });
 };
 
 const createUser: Handler = async ({ request }) => {
@@ -688,7 +723,7 @@ const createUser: Handler = async ({ request }) => {
   if ("error" in access) return access.error;
   // บัญชีที่แอดมินสร้างอนุมัติแล้วทันที
   const user = await prisma.user.create({
-    data: { ...data, name: data.name || null, passwordHash: await hashPassword(password), approvedAt: new Date(), examAccessRestricted: access.restricted, examAccess: { create: access.examIds.map((examId) => ({ examId })) } },
+    data: { ...data, name: data.name || null, nameEn: data.nameEn || null, passwordHash: await hashPassword(password), approvedAt: new Date(), examAccessRestricted: access.restricted, examAccess: { create: access.examIds.map((examId) => ({ examId })) } },
   });
   return json({ id: user.id }, 201);
 };
@@ -696,7 +731,7 @@ const createUser: Handler = async ({ request }) => {
 const updateUser: Handler = async ({ id, request, admin }) => {
   const body = await parseBody(request, userSchema);
   if ("error" in body) return body.error;
-  const { password, name, email, username, examAccessRestricted, examIds } = body.data;
+  const { password, name, nameEn, email, username, examAccessRestricted, examIds } = body.data;
   if (await userInTrash(email, username, id!)) return inTrash("อีเมลหรือ Username ");
   const existing = await prisma.user.findUnique({ where: { id: id!, ...LIVE }, select: { role: true, approvedAt: true } });
   if (!existing) return fail("ไม่พบผู้ใช้", 404);
@@ -706,7 +741,7 @@ const updateUser: Handler = async ({ id, request, admin }) => {
   await prisma.$transaction(async (tx) => {
     await tx.user.update({
       where: { id: id! },
-      data: { name: name || null, email, username, examAccessRestricted: access.restricted, ...(password ? { passwordHash: await hashPassword(password) } : {}) },
+      data: { name: name || null, nameEn: nameEn || null, email, username, examAccessRestricted: access.restricted, ...(password ? { passwordHash: await hashPassword(password) } : {}) },
     });
     await tx.userExamAccess.deleteMany({ where: { userId: id! } });
     if (access.examIds.length > 0) await tx.userExamAccess.createMany({ data: access.examIds.map((examId) => ({ userId: id!, examId })) });
@@ -820,7 +855,7 @@ const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 const listAttempts: Handler = async ({ request }) => {
   const params = request.nextUrl.searchParams;
-  const requestedPage = Math.max(1, Number(params.get("page")) || 1);
+  const askedPage = requestedPage(params) ?? 1;
   const status = params.get("status");
   const from = params.get("from") ?? "";
   const to = params.get("to") ?? "";
@@ -838,12 +873,12 @@ const listAttempts: Handler = async ({ request }) => {
     },
   };
   const total = await prisma.examAttempt.count({ where });
-  const page = Math.min(requestedPage, Math.max(1, Math.ceil(total / PAGE_SIZE)));
+  const { page, skip, take } = pageWindow(askedPage, total);
   const attempts = await prisma.examAttempt.findMany({
     where,
     orderBy: [{ startedAt: "desc" }, { id: "desc" }], // เริ่มทำล่าสุดก่อน
-    skip: (page - 1) * PAGE_SIZE,
-    take: PAGE_SIZE,
+    skip,
+    take,
     select: {
       id: true, mode: true, score: true, startedAt: true, completedAt: true, submitReason: true, isDaily: true, isRandomExam: true, questionIds: true,
       user: { select: { id: true, name: true, email: true } },
@@ -853,11 +888,7 @@ const listAttempts: Handler = async ({ request }) => {
     },
   });
   return json({
-    total,
-    page,
-    pageSize: PAGE_SIZE,
-    passPercent: PASS_PERCENT,
-    items: attempts.map((attempt) => ({
+    ...paged(attempts.map((attempt) => ({
       id: attempt.id,
       ...attemptTitle(attempt),
       user: { id: attempt.user.id, name: attempt.user.name ?? attempt.user.email },
@@ -869,7 +900,8 @@ const listAttempts: Handler = async ({ request }) => {
       startedAt: attempt.startedAt,
       completedAt: attempt.completedAt,
       submitReason: attempt.submitReason,
-    })),
+    })), total, page),
+    passPercent: PASS_PERCENT,
   });
 };
 

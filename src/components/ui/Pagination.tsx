@@ -1,7 +1,10 @@
 "use client";
 
+import { useRef, useState, type ReactNode } from "react";
 import { LeftOutlined, RightOutlined } from "@ant-design/icons";
 import { useTranslations } from "next-intl";
+
+import type { Paged } from "@/lib/pagination";
 
 /** เลขหน้าที่แสดง: หน้าแรก หน้าสุดท้าย และรอบ ๆ หน้าปัจจุบัน ส่วนที่ข้ามแสดงเป็น "…" */
 function pageItems(page: number, pageCount: number): (number | "gap")[] {
@@ -44,4 +47,39 @@ export function Pagination({ page, pageCount, onChange }: { page: number; pageCo
       </button>
     </nav>
   );
+}
+
+type PageInfo = Pick<Paged<unknown>, "total" | "page" | "pageSize">;
+
+/**
+ * แถบท้ายรายการกลาง: "แสดง 1–10 จาก 35 รายการ" + แถบเปลี่ยนหน้า (ซ่อนแถบเมื่อมีหน้าเดียว)
+ * summary: ข้อความช่วงที่แสดงแบบเฉพาะของรายการนั้น (ไม่ส่ง = ข้อความกลาง)
+ */
+export function ListPagination({ data, onChange, summary }: { data: PageInfo; onChange: (page: number) => void; summary?: (range: { from: number; to: number; total: number }) => ReactNode }) {
+  const t = useTranslations("common");
+  if (data.total === 0) return null;
+  const range = { from: (data.page - 1) * data.pageSize + 1, to: Math.min(data.page * data.pageSize, data.total), total: data.total };
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-[var(--muted)]">
+      <span>{summary ? summary(range) : t("range", range)}</span>
+      <Pagination page={data.page} pageCount={Math.max(1, Math.ceil(data.total / data.pageSize))} onChange={onChange} />
+    </div>
+  );
+}
+
+/**
+ * state หน้าปัจจุบันของรายการ: เปลี่ยนหน้าแล้วเลื่อนขึ้นไปหัวรายการ (ผูก listRef กับกล่องรายการ)
+ * resetKey: ค่าตัวกรอง/คำค้น เมื่อเปลี่ยนจะกลับไปหน้า 1
+ */
+export function usePageState<T extends HTMLElement = HTMLDivElement>(resetKey: unknown = null) {
+  const [state, setState] = useState({ key: resetKey, page: 1 });
+  const listRef = useRef<T>(null);
+  const page = Object.is(state.key, resetKey) ? state.page : 1;
+
+  function goToPage(next: number) {
+    setState({ key: resetKey, page: next });
+    listRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  return { page, goToPage, listRef };
 }
