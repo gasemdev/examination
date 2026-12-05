@@ -7,6 +7,8 @@ import { ListPagination, usePageState } from "@/components/ui/Pagination";
 import { pageOf, type Paged } from "@/lib/pagination";
 import { EXAM_SCHEDULE_TRACKS, type ExamSchedule, type ExamScheduleTrack } from "@/config/exam-schedule";
 import { useToast } from "@/components/ui/Toast";
+import { AdminLeaderboard } from "@/modules/admin/AdminLeaderboard";
+import { GamificationSettings } from "@/modules/admin/AdminGamification";
 import { formatAttemptTitle, type AttemptTitleFields } from "@/modules/exam/utils/attempt-title";
 import {
   AdminModal, Chip, DailyBars, formatDate, formatDateTime, ghostButton, inputClass, primaryButton, sendAdmin, TableState, useAdminData, useValidator,
@@ -24,17 +26,19 @@ type StudentOption = { id: number; name: string | null; email: string };
 const KINDS = ["set", "random", "subject", "daily"] as const;
 const emptyFilters = { userId: "", kind: "", mode: "", status: "", from: "", to: "" };
 
-/** แท็บกิจกรรม: ตั้งเป้าหมายประจำสัปดาห์ + รายการรอบสอบ/ฝึกของนักเรียนทุกคน */
+/**
+ * แท็บกิจกรรม: อันดับ/สถิติ/ภารกิจของนักเรียน + ตั้งค่าแต้ม ภารกิจ ยศ เป้าหมายประจำสัปดาห์ และวันสอบ
+ * (รายการรอบสอบรายคนดูได้จากแท็บนักเรียน → ดูกิจกรรม)
+ */
 export function AdminActivity() {
-  const t = useTranslations("admin.activity");
+  // บันทึกค่าแต้มแล้วโหลดตารางอันดับใหม่ให้เห็นผลทันที
+  const [version, setVersion] = useState(0);
   return (
     <div className="space-y-6">
+      <AdminLeaderboard key={version} />
+      <GamificationSettings onSaved={() => setVersion((value) => value + 1)} />
       <WeeklyGoalSetting />
       <ExamScheduleSetting />
-      <section className="space-y-4">
-        <h2 className="text-lg font-bold">{t("listTitle")}</h2>
-        <AttemptList />
-      </section>
     </div>
   );
 }

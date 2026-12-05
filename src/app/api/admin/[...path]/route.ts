@@ -7,7 +7,9 @@ import { attemptTitle } from "@/lib/attempt-questions";
 import { loadAttemptResult } from "@/lib/attempt-result";
 import { DEMO_EMAIL, getAdminUser, hashPassword, type AuthUser } from "@/lib/auth";
 import { DEMO_UPGRADE_REQUEST, REAL_USER, demoPlaceholderIdentity } from "@/lib/demo";
-import { pageWindow, paged, requestedPage } from "@/lib/pagination";
+import { pageOf, pageWindow, paged, requestedPage } from "@/lib/pagination";
+import { enabledMissions, playerSummary, RANK_KEYS, thaiWeekStart } from "@/lib/gamification";
+import { RANKED_STUDENT, gamificationSchema, getGamificationConfig, groupByUser, scoredAttemptSelect, setGamificationConfig, withPositions } from "@/lib/gamification-data";
 import { prisma } from "@/lib/prisma";
 import { parseQuestions, pdfLines } from "@/lib/question-pdf";
 
@@ -27,6 +29,7 @@ import { parseQuestions, pdfLines } from "@/lib/question-pdf";
  *   GET    /api/admin/attempts?userId&kind&mode&status&from&to&page   รอบสอบ/ฝึกของนักเรียน (ล่าสุดก่อน)
  *   GET    /api/admin/attempts/:id                             ผลและเฉลยรายข้อของรอบนั้น
  *   GET    /api/admin/settings / PATCH /api/admin/settings     ค่าตั้งระบบ (เป้าหมายประจำสัปดาห์)
+ *   GET    /api/admin/leaderboard?q&page                       อันดับแต้มสัปดาห์นี้ของนักเรียนทุกคน (ชื่อจริง) แต้มสะสม ยศ ภารกิจ เหรียญ
  */
 
 // ข้อความ error ของ zod เป็นภาษาไทย ให้ตรงกับข้อความอื่นของ API
@@ -934,10 +937,75 @@ const getAttempt: Handler = async ({ id }) => {
 
 // ---------- router ----------
 
+// ---------- leaderboard (อันดับและภารกิจ) ----------
+
+/**
+ * นักเรียนจริงทุกคน เรียงตามแต้มสัปดาห์นี้ (เท่ากันเรียงตามแต้มสะสม) แอดมินเห็นชื่อเต็มและอีเมล
+ * ยังไม่มีแต้มสัปดาห์นี้ = ไม่มีอันดับ (position null) ค้นหาด้วยชื่อ/อีเมล (?q) ไม่ทำให้อันดับเปลี่ยน
+ */
+const getLeaderboard: Handler = async ({ request }) => {
+  const params = request.nextUrl.searchParams;
+  const search = params.get("q")?.trim().toLowerCase();
+  const now = new Date();
+  const [config, students, attempts] = await Promise.all([
+    getGamificationConfig(),
+    prisma.user.findMany({ where: RANKED_STUDENT, select: { id: true, name: true, nameEn: true, email: true } }),
+    prisma.examAttempt.findMany({ where: { completedAt: { not: null }, user: RANKED_STUDENT }, select: scoredAttemptSelect }),
+  ]);
+  const history = groupByUser(attempts);
+  const rows = students
+    .map((student) => {
+      const summary = playerSummary(history.get(student.id) ?? [], config, now);
+      return {
+        ...student,
+        points: summary.weekPoints,
+        totalPoints: summary.totalPoints,
+        rank: summary.rank.key,
+        missionsDone: summary.missions.filter((mission) => mission.done).map((mission) => mission.key),
+        badges: summary.badges.reduce((sum, badge) => sum + badge.count, 0),
+        // รายละเอียดสำหรับกดดูรายคน
+        rankInfo: summary.rank,
+        missions: summary.missions,
+        badgeCounts: summary.badges,
+        attempts: (history.get(student.id) ?? []).length,
+      };
+    })
+    .sort((a, b) => b.points - a.points || b.totalPoints - a.totalPoints || a.id - b.id);
+  const positioned = withPositions(rows).map((row) => ({ ...row, position: row.points > 0 ? row.position : null }));
+  const filtered = search
+    ? positioned.filter((row) => [row.name, row.nameEn, row.email].some((value) => value?.toLowerCase().includes(search)))
+    : positioned;
+  // สถิติภาพรวม (นับจากนักเรียนทุกคน ไม่ขึ้นกับคำค้น)
+  const active = rows.filter((row) => row.points > 0);
+  const stats = {
+    students: rows.length,
+    activeThisWeek: active.length,
+    weekPoints: active.reduce((sum, row) => sum + row.points, 0),
+    averageWeekPoints: active.length ? Math.round(active.reduce((sum, row) => sum + row.points, 0) / active.length) : 0,
+    topWeekPoints: rows[0]?.points ?? 0,
+    totalBadges: rows.reduce((sum, row) => sum + row.badges, 0),
+    missions: enabledMissions(config).map((key) => ({ key, done: rows.filter((row) => row.missionsDone.includes(key)).length, bonus: config.missions[key].bonus, target: config.missions[key].target })),
+    ranks: RANK_KEYS.map((key, index) => ({ key, minPoints: config.rankPoints[index], count: rows.filter((row) => row.rank === key).length })),
+  };
+  return json({ weekStart: thaiWeekStart(now).toISOString(), stats, ...pageOf(filtered, requestedPage(params) ?? 1) });
+};
+
+/** ค่าตั้งแต้ม ภารกิจ และยศ (เปลี่ยนแล้วแต้มทุกคนคิดใหม่ทันที เพราะคำนวณจากผลสอบเสมอ) */
+const getGamification: Handler = async () => json(await getGamificationConfig());
+
+const updateGamification: Handler = async ({ request }) => {
+  const body = await parseBody(request, gamificationSchema);
+  if ("error" in body) return body.error;
+  await setGamificationConfig(body.data);
+  return json(await getGamificationConfig());
+};
+
 const routes: Record<string, Partial<Record<"GET" | "POST" | "PATCH" | "DELETE", { list?: Handler; item?: Handler }>>> = {
   settings: { GET: { list: getSettings }, PATCH: { list: updateSettings } },
   attempts: { GET: { list: listAttempts, item: getAttempt } },
   stats: { GET: { list: getStats } },
+  leaderboard: { GET: { list: getLeaderboard } },
+  gamification: { GET: { list: getGamification }, PATCH: { list: updateGamification } },
   "questions-import": { POST: { list: importQuestions } },
   "questions-pdf": { POST: { list: readQuestionPdf } },
   questions: { GET: { list: listQuestions, item: getQuestion }, POST: { list: createQuestion }, PATCH: { item: updateQuestion }, DELETE: { item: deleteQuestion } },

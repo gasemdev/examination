@@ -11,8 +11,10 @@ import { http } from "@/services/http";
 
 export const inputClass = "w-full rounded-xl border border-[var(--border)] bg-[var(--input-background)] px-3 py-2 text-sm text-[var(--foreground)] outline-none transition focus:border-[var(--primary-bright)]";
 export const primaryButton = "rounded-xl bg-[var(--primary)] px-4 py-2 text-sm font-bold text-white transition hover:bg-[var(--primary-bright)] disabled:cursor-not-allowed disabled:opacity-60";
-export const ghostButton = "rounded-xl border border-[var(--border)] px-3 py-1.5 text-xs font-semibold text-[var(--muted)] transition hover:border-[var(--primary-bright)] hover:text-[var(--foreground)] disabled:opacity-50";
-export const dangerButton = "rounded-xl border border-[var(--border)] px-3 py-1.5 text-xs font-semibold text-[var(--danger)] transition hover:border-[var(--danger)] disabled:opacity-50";
+export const ghostButton = "whitespace-nowrap rounded-xl border border-[var(--border)] px-3 py-1.5 text-xs font-semibold text-[var(--muted)] transition hover:border-[var(--primary-bright)] hover:text-[var(--foreground)] disabled:opacity-50";
+/** ปุ่มทึบขนาดเล็ก (แบบปุ่ม "+ เพิ่ม..." แต่เล็กลง) ใช้กับอนุมัติ/ไม่อนุมัติในแถวรายการ */
+export const smallSolidButton = "whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-bold text-white transition disabled:opacity-50";
+export const dangerButton = "whitespace-nowrap rounded-xl border border-[var(--border)] px-3 py-1.5 text-xs font-semibold text-[var(--danger)] transition hover:border-[var(--danger)] disabled:opacity-50";
 
 export function adminApi<T>(path: string, init?: RequestInit) {
   return http<T>(`/api/admin/${path}`, init);

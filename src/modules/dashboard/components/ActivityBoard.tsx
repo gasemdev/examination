@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 
 import { PageErrorState, PageLoadingState } from "@/components/ui/PageState";
 import { http } from "@/services/http";
-import type { MissionKey, RankKey } from "@/lib/gamification";
+import type { MissionKey, RankKey } from "@/lib/gamification-config";
 
 type ActivityData = {
   weekStart: string;
@@ -20,6 +20,7 @@ type ActivityData = {
     missions: { key: MissionKey; target: number; bonus: number; progress: number; done: boolean }[];
     badges: { key: MissionKey; count: number }[];
   };
+  rules: { minQuestions: number; passPercent: number; passBonus: number; excellentPercent: number; excellentBonus: number };
 };
 
 const MEDALS = ["🥇", "🥈", "🥉"];
@@ -95,7 +96,7 @@ export function ActivityBoard() {
               {me.missions.map((mission) => (
                 <li key={mission.key} className={`rounded-xl border p-3 ${mission.done ? "border-[var(--success)] bg-[rgba(143,227,77,0.08)]" : "border-[var(--border)]"}`}>
                   <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0"><p className="text-sm font-semibold">{t(`missionIcons.${mission.key}`)} {t(`missionNames.${mission.key}`)}</p><p className="mt-0.5 text-[11px] text-[var(--muted)]">{t(`missionDescriptions.${mission.key}`)}</p></div>
+                    <div className="min-w-0"><p className="text-sm font-semibold">{t(`missionIcons.${mission.key}`)} {t(`missionNames.${mission.key}`)}</p><p className="mt-0.5 text-[11px] text-[var(--muted)]">{t(`missionDescriptions.${mission.key}`, { target: mission.target, min: data.rules.minQuestions })}</p></div>
                     <span className={`shrink-0 text-xs font-bold ${mission.done ? "text-[var(--success)]" : "text-[var(--warning)]"}`}>{mission.done ? t("missionDone") : t("missionBonus", { bonus: mission.bonus })}</span>
                   </div>
                   <div className="mt-2 flex items-center gap-2"><div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--surface-soft)]"><div className={`h-full rounded-full ${mission.done ? "bg-[var(--success)]" : "bg-[var(--primary-bright)]"}`} style={{ width: `${Math.round((mission.progress / mission.target) * 100)}%` }} /></div><span className="text-[10px] tabular-nums text-[var(--muted)]">{mission.progress}/{mission.target}</span></div>
@@ -117,7 +118,7 @@ export function ActivityBoard() {
           </div>
         </div>
       </div>
-      <p className="text-[11px] leading-5 text-[var(--muted)]">💡 {t("howPoints")}</p>
+      <p className="text-[11px] leading-5 text-[var(--muted)]">💡 {t("howPoints", { min: data.rules.minQuestions, pass: data.rules.passPercent, passBonus: data.rules.passBonus, excellent: data.rules.excellentPercent, excellentBonus: data.rules.excellentBonus })}</p>
     </section>
   );
 }

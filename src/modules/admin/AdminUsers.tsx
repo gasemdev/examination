@@ -10,7 +10,7 @@ import { localizedName } from "@/lib/display-name";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { StudentActivity } from "@/modules/admin/AdminActivity";
 import {
-  AdminModal, Chip, dangerButton, useAdminAction, useConfirmDelete, Field, formatDate, ghostButton, inputClass, primaryButton, sendAdmin, TableState, useAdminData, useFormState, useValidator,
+  AdminModal, Chip, dangerButton, smallSolidButton, useAdminAction, useConfirmDelete, Field, formatDate, ghostButton, inputClass, primaryButton, sendAdmin, TableState, useAdminData, useFormState, useValidator,
 } from "@/modules/admin/admin-ui";
 
 type User = {
@@ -124,12 +124,12 @@ export function AdminUsers({ role }: { role: Role }) {
                 <div className="col-span-2 flex justify-end gap-2 lg:col-span-1">
                   {user.rejected ? <>
                     {/* ไม่อนุมัติแล้ว: เปลี่ยนใจเป็นอนุมัติได้ หรือลบออกจากรายการ */}
-                    <button type="button" className="rounded-xl border border-[#3c9632] px-3 py-1.5 text-xs font-semibold text-[#46ad3a] transition hover:bg-[#3c9632] hover:text-white" onClick={() => approve(user)}>↺ {t("users.changeToApprove")}</button>
+                    <button type="button" className="whitespace-nowrap rounded-xl border border-[#3c9632] px-3 py-1.5 text-xs font-semibold text-[#46ad3a] transition hover:bg-[#3c9632] hover:text-white" onClick={() => approve(user)}>↺ {t("users.changeToApprove")}</button>
                     <button type="button" className={dangerButton} onClick={() => void remove(user)}>{t("delete")}</button>
                   </> : user.pending ? <>
                     {/* รออนุมัติ: มีแค่อนุมัติ/ไม่อนุมัติ แก้ไขได้หลังอนุมัติแล้ว */}
-                    <button type="button" className="rounded-xl bg-[#3c9632] px-3 py-1.5 text-xs font-bold text-white transition hover:bg-[#46ad3a]" onClick={() => approve(user)}>✓ {t("users.approve")}</button>
-                    <button type="button" className={dangerButton} onClick={() => void reject(user)}>✕ {t("users.reject")}</button>
+                    <button type="button" className={`${smallSolidButton} bg-[#3c9632] hover:bg-[#46ad3a]`} onClick={() => approve(user)}>✓ {t("users.approve")}</button>
+                    <button type="button" className={`${smallSolidButton} bg-[var(--danger)] hover:opacity-90`} onClick={() => void reject(user)}>✕ {t("users.reject")}</button>
                   </> : <>
                     {isAdminList ? null : <button type="button" className={ghostButton} onClick={() => setViewing(user.id)}>{t("activity.open")}</button>}
                     <button type="button" className={ghostButton} onClick={() => setEditing(user)}>{t("edit")}</button>
