@@ -13,10 +13,17 @@ export async function POST(request: Request) {
     }
 
     const user = await prisma.user.findFirst({
-      where: { OR: [{ email: identifier.toLowerCase() }, { username: identifier }] },
+      where: { deletedAt: null, OR: [{ email: identifier.toLowerCase() }, { username: identifier }] },
     });
     if (!user || !(await verifyPassword(password, user.passwordHash))) {
       return NextResponse.json({ message: "อีเมล/ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง" }, { status: 401 });
+    }
+
+    // สมัครเองแล้วยังรออนุมัติ / ผู้ดูแลไม่อนุมัติ
+    if (!user.approvedAt) {
+      return user.rejectedAt
+        ? NextResponse.json({ code: "rejected", message: "บัญชีนี้ไม่ได้รับการอนุมัติ" }, { status: 403 })
+        : NextResponse.json({ code: "pending", message: "บัญชีนี้รอผู้ดูแลอนุมัติ" }, { status: 403 });
     }
 
     await createSession(user.id);

@@ -3,7 +3,11 @@ export type AuthUser = {
   email: string;
   username?: string | null;
   name: string;
+  /** ชื่อภาษาอังกฤษ (ว่าง = ใช้ name) */
+  nameEn?: string | null;
   roles: string[];
+  hasPassword?: boolean;
+  isDemo?: boolean;
 };
 
 export type AuthContextValue = {

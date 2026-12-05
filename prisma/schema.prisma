@@ -11,6 +11,24 @@ enum UserRole {
   ADMIN
 }
 
+enum AttemptMode {
+  PRACTICE
+  EXAM
+}
+
+/// สายการสอบนายสิบตำรวจ
+enum ExamTrack {
+  ADMINISTRATION // สายอำนวยการ
+  FORENSIC // สายพิสูจน์หลักฐาน
+  OPERATIONS // สายปราบปราม
+}
+
+enum SubmitReason {
+  MANUAL
+  TIME_UP
+  AWAY
+}
+
 enum QuestionDifficulty {
   EASY
   MEDIUM
@@ -18,20 +36,36 @@ enum QuestionDifficulty {
 }
 
 model User {
-  id        Int      @id @default(autoincrement())
-  name      String?
-  email     String   @unique
-  username  String?  @unique
-  passwordHash String
-  role      UserRole @default(STUDENT)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id           Int       @id @default(autoincrement())
+  name         String?
+  /// ชื่อภาษาอังกฤษ แสดงเมื่อเลือกภาษา EN (ว่าง = ใช้ name)
+  nameEn       String?
+  email        String    @unique
+  username     String?   @unique
+  /// null = บัญชีที่สมัครผ่าน Google และยังไม่ได้ตั้งรหัสผ่าน (เข้าด้วยรหัสผ่านไม่ได้)
+  passwordHash String?
+  /// บัญชี Google ที่ผูกไว้ (sub จาก Google) ใช้เข้าสู่ระบบด้วย Google
+  googleId     String?   @unique
+  role         UserRole  @default(STUDENT)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  /// ลบแบบ soft delete: มีค่า = อยู่ในรายการที่ลบแล้ว (กู้คืนได้จากหน้าแอดมิน)
+  deletedAt    DateTime?
 
-  attempts  ExamAttempt[]
-  bookmarks Bookmark[]
-  sessions  Session[]
+  attempts             ExamAttempt[]
+  bookmarks            Bookmark[]
+  sessions             Session[]
+  passwordResetTokens  PasswordResetToken[]
+  /// เวลาที่แอดมินอนุมัติ null = สมัครเองและยังรออนุมัติ (เข้าสู่ระบบไม่ได้)
+  approvedAt           DateTime?
+  /// เวลาที่แอดมินกด "ไม่อนุมัติ" (เก็บบัญชีไว้ แสดงในรายการว่าไม่อนุมัติ เข้าสู่ระบบไม่ได้)
+  rejectedAt           DateTime?
+  /// true = ทำได้เฉพาะชุดใน examAccess (แอดมินกำหนด) / false = ทำได้ทุกชุด
+  examAccessRestricted Boolean              @default(false)
+  examAccess           UserExamAccess[]
 
   @@index([role])
+  @@index([deletedAt])
 }
 
 model Session {
@@ -47,27 +81,39 @@ model Session {
 }
 
 model Subject {
-  id          Int      @id @default(autoincrement())
-  name        String   @unique
+  id          Int       @id @default(autoincrement())
+  name        String    @unique
   description String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  /// ลบแบบ soft delete: มีค่า = อยู่ในรายการที่ลบแล้ว (กู้คืนได้จากหน้าแอดมิน)
+  deletedAt   DateTime?
 
   questions Question[]
   exams     ExamSubject[]
+  attempts  ExamAttempt[]
+
+  @@index([deletedAt])
 }
 
 model Exam {
-  id          Int      @id @default(autoincrement())
+  userAccess  UserExamAccess[]
+  id          Int              @id @default(autoincrement())
   title       String
   description String?
   duration    Int?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  /// สายที่ใช้ชุดข้อสอบนี้ (ชุดเดียวใช้ได้หลายสาย) ว่าง = ใช้ได้ทุกสาย
+  tracks      ExamTrack[]      @default([])
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  /// ลบแบบ soft delete: มีค่า = อยู่ในรายการที่ลบแล้ว (กู้คืนได้จากหน้าแอดมิน)
+  deletedAt   DateTime?
 
   questions ExamQuestion[]
   subjects  ExamSubject[]
   attempts  ExamAttempt[]
+
+  @@index([deletedAt])
 }
 
 model ExamSubject {
@@ -90,6 +136,8 @@ model Question {
   subjectId   Int
   createdAt   DateTime           @default(now())
   updatedAt   DateTime           @updatedAt
+  /// ลบแบบ soft delete: มีค่า = อยู่ในรายการที่ลบแล้ว (กู้คืนได้จากหน้าแอดมิน)
+  deletedAt   DateTime?
 
   subject   Subject        @relation(fields: [subjectId], references: [id])
   choices   Choice[]
@@ -100,6 +148,7 @@ model Question {
   @@index([subjectId])
   @@index([difficulty])
   @@index([isActive])
+  @@index([deletedAt])
 }
 
 model Choice {
@@ -130,15 +179,30 @@ model ExamQuestion {
 }
 
 model ExamAttempt {
-  id          Int       @id @default(autoincrement())
-  userId      Int
-  examId      Int
-  score       Float?
-  startedAt   DateTime  @default(now())
-  completedAt DateTime?
+  id           Int           @id @default(autoincrement())
+  userId       Int
+  examId       Int
+  score        Float?
+  /// ข้อที่เลือกไว้สำหรับ attempt นี้ (ตามลำดับที่แสดง) ว่างไว้ = ใช้ข้อสอบทั้งชุด
+  questionIds  Int[]         @default([])
+  /// EXAM = สอบจริง จับเวลาตาม Exam.duration, PRACTICE = ฝึกซ้อมไม่จับเวลา
+  mode         AttemptMode   @default(PRACTICE)
+  /// เวลาล่าสุดที่หน้าสอบยังเปิดอยู่ (heartbeat) ใช้ตรวจการออกจากหน้าสอบนานเกินกำหนด
+  lastSeenAt   DateTime      @default(now())
+  /// สาเหตุการส่งข้อสอบ: ผู้ใช้กดส่งเอง / หมดเวลา / ออกจากหน้าสอบนานเกินกำหนด
+  submitReason SubmitReason?
+  /// ฝึกรายวิชา: วิชาที่ฝึก (ข้อสอบดึงจากทุกชุดของวิชานี้ เก็บไว้ใน questionIds) ว่าง = ทำจากชุดข้อสอบ examId
+  subjectId    Int?
+  /// โจทย์ประจำวัน: สุ่ม 10 ข้อจากทุกวิชาในสาย
+  isDaily      Boolean       @default(false)
+  /// สอบจริงแบบสุ่ม: แต่ละวิชาสุ่มจากทุกชุดในสาย จำนวนข้อต่อวิชาเท่ากับชุดอ้างอิง (examId)
+  isRandomExam Boolean       @default(false)
+  startedAt    DateTime      @default(now())
+  completedAt  DateTime?
 
   user    User     @relation(fields: [userId], references: [id])
   exam    Exam     @relation(fields: [examId], references: [id])
+  subject Subject? @relation(fields: [subjectId], references: [id], onDelete: SetNull)
   answers Answer[]
 
   @@index([userId])
@@ -174,4 +238,37 @@ model Bookmark {
 
   @@unique([userId, questionId])
   @@index([questionId])
+}
+
+/// ค่าตั้งของระบบที่แอดมินแก้ได้ (key-value) เช่น weeklyGoal = เป้าหมายจำนวนรอบต่อสัปดาห์
+model AppSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+/// ลิงก์ตั้งรหัสผ่านใหม่ (ลืมรหัสผ่าน): เก็บเฉพาะ hash ของ token ใช้ได้ครั้งเดียวและมีวันหมดอายุ
+model PasswordResetToken {
+  id        Int       @id @default(autoincrement())
+  tokenHash String    @unique
+  userId    Int
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+/// ชุดข้อสอบที่นักเรียนทำได้ (ใช้เมื่อ User.examAccessRestricted = true)
+model UserExamAccess {
+  userId Int
+  examId Int
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exam Exam @relation(fields: [examId], references: [id], onDelete: Cascade)
+
+  @@id([userId, examId])
+  @@index([examId])
 }

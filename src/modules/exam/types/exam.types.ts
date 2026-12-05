@@ -28,6 +28,9 @@ export type Answer = {
 export type Attempt = {
   id: number;
   examId: number;
+  mode: "PRACTICE" | "EXAM";
+  /** สอบจริง: ออกจากหน้าสอบนานเกินกี่นาทีจะถูกส่งอัตโนมัติ */
+  awayLimitMinutes: number;
   score: number | null;
   startedAt: string;
   completedAt: string | null;
@@ -35,6 +38,8 @@ export type Attempt = {
   exam: {
     id: number;
     title: string;
+    titleKind?: "daily" | "randomExam" | "subject" | null;
+    titleSubject?: string | null;
     description: string | null;
     duration: number | null;
     questions: ExamQuestion[];

@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 export async function GET() {
   try {
     const subjects = await prisma.subject.findMany({
+      where: { deletedAt: null },
       orderBy: {
         name: "asc",
       },

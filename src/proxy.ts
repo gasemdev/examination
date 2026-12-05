@@ -15,7 +15,7 @@ export default function middleware(request: NextRequest) {
 
   const localeMatch = pathname.match(/^\/(th|en)(\/.*)?$/);
   const locale = localeMatch?.[1];
-  const isProtectedRoute = locale && (pathname === `/${locale}` || pathname.startsWith(`/${locale}/exam`));
+  const isProtectedRoute = locale && (pathname === `/${locale}` || pathname.startsWith(`/${locale}/exam`) || pathname.startsWith(`/${locale}/history`) || pathname.startsWith(`/${locale}/admin`));
 
   if (isProtectedRoute && !request.cookies.has("examio_session")) {
     const loginUrl = request.nextUrl.clone();

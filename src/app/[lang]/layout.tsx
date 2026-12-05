@@ -4,6 +4,8 @@ import { getMessages } from "next-intl/server";
 import { getTranslations } from "next-intl/server";
 
 import { AuthProvider } from "@/auth/AuthProvider";
+import { ConfirmProvider } from "@/components/ui/ConfirmDialog";
+import { ToastProvider } from "@/components/ui/Toast";
 import { routing } from "@/i18n/routing";
 
 type LocaleLayoutProps = {
@@ -21,7 +23,7 @@ export default async function LocaleLayout({
 
   return (
     <NextIntlClientProvider messages={messages}>
-      <AuthProvider>{children}</AuthProvider>
+      <AuthProvider><ToastProvider><ConfirmProvider>{children}</ConfirmProvider></ToastProvider></AuthProvider>
     </NextIntlClientProvider>
   );
 }

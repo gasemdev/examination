@@ -17,6 +17,25 @@
   --hero-middle: #25244e;
   --hero-end: #17181f;
   --tile-background: #0d0e12;
+  /* หน้าทำข้อสอบ / ผลสอบ / ประวัติ */
+  --muted-strong: #c3c8db;
+  --exam-bar: #111a37;
+  --exam-bar-border: rgba(245, 170, 58, 0.45);
+  --chip-blue: #1c2a52;
+  --chip-blue-text: #9cc2ff;
+  --choice-selected: #302d75;
+  --map-current: #1d2333;
+  --warning-soft: #3a2a0c;
+  --warning-strong: #ffc34f;
+  --accent-panel: #18294e;
+  --accent-panel-border: #263e70;
+  --input-background: #15161b;
+  --success-tile: #1e3218;
+  --success-tile-border: #3d6c20;
+  --success-tile-text: #b4ca9e;
+  --warning-tile: #352711;
+  --warning-tile-border: #805921;
+  --warning-tile-text: #d2ba8c;
 }
 
 :root[data-theme="light"] {
@@ -36,6 +55,24 @@
   --hero-middle: #393373;
   --hero-end: #f1f2f7;
   --tile-background: #e4e6ed;
+  --muted-strong: #474c5e;
+  --exam-bar: #ffffff;
+  --exam-bar-border: rgba(198, 120, 18, 0.45);
+  --chip-blue: #e4ebfb;
+  --chip-blue-text: #2f55a8;
+  --choice-selected: #e9e7ff;
+  --map-current: #e6edff;
+  --warning-soft: #fff3dc;
+  --warning-strong: #9a5a00;
+  --accent-panel: #eaeffc;
+  --accent-panel-border: #c8d3f2;
+  --input-background: #ffffff;
+  --success-tile: #e6f4dc;
+  --success-tile-border: #b5dc9a;
+  --success-tile-text: #3d6a25;
+  --warning-tile: #fdf0dc;
+  --warning-tile-border: #ecc78f;
+  --warning-tile-text: #87561a;
 }
 
 @theme inline {
@@ -63,8 +100,11 @@ body {
   letter-spacing: 0;
 }
 
-* {
-  border-color: var(--border);
+/* อยู่ใน layer base เพื่อให้ class ของ Tailwind (เช่น border-transparent) ชนะได้ */
+@layer base {
+  * {
+    border-color: var(--border);
+  }
 }
 
 button:not(:disabled),
@@ -92,6 +132,17 @@ input:disabled,
 select:disabled,
 textarea:disabled {
   cursor: not-allowed;
+}
+
+/* ลูกศรของ dropdown: ซ่อนลูกศรของเบราว์เซอร์ (ชิดขอบเกินไป) แล้ววาดเองโดยเว้นระยะจากขอบขวา
+   ตัวที่วาดลูกศรเองอยู่แล้ว (class appearance-none เช่น LanguageSwitcher) ไม่โดนกฎนี้ */
+select:not(.appearance-none):not([multiple]) {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%238b8d98' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.9rem center;
+  background-size: 0.9rem;
+  padding-right: 2.5rem;
 }
 
 ::selection {
@@ -188,7 +239,7 @@ textarea:disabled {
 }
 
 .ant-progress-inner {
-  background: #0d0e12 !important;
+  background: var(--tile-background) !important;
 }
 
 .ant-progress-bg {
@@ -225,4 +276,23 @@ textarea:disabled {
     top: 0;
     z-index: 10;
   }
+}
+
+/* toast (components/ui/Toast.tsx) */
+@keyframes toast-in {
+  from { opacity: 0; transform: translateX(16px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes pop-in {
+  from { opacity: 0; transform: scale(0.97); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.toast-enter {
+  animation: toast-in 0.18s ease-out;
+}
+
+.pop-in {
+  animation: pop-in 0.15s ease-out;
 }
