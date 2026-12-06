@@ -20,7 +20,8 @@ export default function middleware(request: NextRequest) {
   if (isProtectedRoute && !request.cookies.has("examio_session")) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = `/${locale}/login`;
-    loginUrl.search = `?next=${encodeURIComponent(pathname)}`;
+    // หน้าแรก (/th, /en) ไปหน้า landing ไม่ใส่ next (มี next จะเปิดฟอร์มเข้าสู่ระบบทันที) เข้าสู่ระบบแล้วก็กลับหน้าแรกอยู่แล้ว
+    loginUrl.search = pathname === `/${locale}` ? "" : `?next=${encodeURIComponent(pathname)}`;
     return NextResponse.redirect(loginUrl);
   }
 
