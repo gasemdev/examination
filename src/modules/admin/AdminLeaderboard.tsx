@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { SearchOutlined } from "@ant-design/icons";
 
 import { ListPagination, usePageState } from "@/components/ui/Pagination";
 import { localizedName } from "@/lib/display-name";
-import type { MissionKey, RankKey } from "@/lib/gamification-config";
+import { missionPercent, type MissionKey, type RankKey } from "@/lib/gamification-config";
 import type { Paged } from "@/lib/pagination";
 import { Chip, formatDate, inputClass, TableState, useAdminData } from "@/modules/admin/admin-ui";
 
@@ -15,7 +16,7 @@ type LeaderRow = {
   position: number | null;
   points: number; totalPoints: number; rank: RankKey; missionsDone: MissionKey[]; badges: number;
   rankInfo: { key: RankKey; level: number; nextKey: RankKey | null; nextPoints: number | null; currentPoints: number };
-  missions: { key: MissionKey; target: number; bonus: number; progress: number; done: boolean }[];
+  missions: { key: MissionKey; target: number; bonus: number; progress: number; done: boolean; average?: number; rounds?: number; minRounds?: number }[];
   badgeCounts: { key: MissionKey; count: number }[];
   attempts: number;
 };
@@ -50,16 +51,27 @@ export function AdminLeaderboard() {
   const { data, error } = useAdminData<LeaderPage>(`leaderboard?${params}`);
 
   return (
-    <section className="space-y-4" ref={listRef}>
+    <section className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-lg font-bold">{t("title")}</h2>
-          <p className="mt-1 text-xs text-[var(--muted)]">{t("description", { size: STUDENT_BOARD_SIZE })}{data ? ` · ${t("weekFrom", { date: formatDate(data.weekStart, locale) })}` : ""}</p>
+          <p className="mt-1 text-xs text-[var(--muted)]">{t("description")}{data ? ` · ${t("weekFrom", { date: formatDate(data.weekStart, locale) })}` : ""}</p>
         </div>
-        <input className={`${inputClass} max-w-xs`} placeholder={t("search")} value={search} onChange={(event) => setSearch(event.target.value)} />
       </div>
 
       {data ? <LeaderStatsPanel stats={data.stats} /> : null}
+
+      {/* ช่องค้นหาอยู่ติดรายการอันดับ (ค้นเฉพาะรายชื่อด้านล่าง ไม่กระทบสถิติด้านบน) */}
+      <div ref={listRef} className="flex scroll-mt-32 flex-wrap items-end justify-between gap-3 pt-2">
+        <div className="min-w-0">
+          <h3 className="font-bold">🏆 {t("listTitle")}</h3>
+          <p className="mt-1 text-xs text-[var(--muted)]">{t("listHint", { size: STUDENT_BOARD_SIZE })}</p>
+        </div>
+        <label className="relative w-full sm:w-72">
+          <SearchOutlined className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]" />
+          <input type="search" aria-label={t("search")} className={`${inputClass} pl-9`} placeholder={t("search")} value={search} onChange={(event) => setSearch(event.target.value)} />
+        </label>
+      </div>
 
       <div className="app-panel overflow-hidden">
         {error ? <TableState error>{error}</TableState> : !data ? <TableState>{t("loading")}</TableState> : data.items.length === 0 ? <TableState>{t("empty")}</TableState> : (
@@ -165,19 +177,19 @@ function PlayerDetail({ row }: { row: LeaderRow }) {
         <p className="mb-2 text-xs font-semibold text-[var(--muted)]">{t("detailMissions")}</p>
         <ul className="space-y-1.5">
           {row.missions.map((mission) => (
-            <li key={mission.key} className="grid grid-cols-[1fr_4rem] items-center gap-2 text-xs">
+            <li key={mission.key} className="grid grid-cols-[1fr_5.5rem] items-center gap-2 text-xs">
               <div className="min-w-0">
                 <p className="truncate">{ta(`missionIcons.${mission.key}`)} {ta(`missionNames.${mission.key}`)}</p>
-                <div className="mt-0.5 h-1 overflow-hidden rounded-full bg-[var(--surface-soft)]"><div className={`h-full rounded-full ${mission.done ? "bg-[var(--success)]" : "bg-[var(--primary-bright)]"}`} style={{ width: `${Math.round((mission.progress / mission.target) * 100)}%` }} /></div>
+                <div className="mt-0.5 h-1 overflow-hidden rounded-full bg-[var(--surface-soft)]"><div className={`h-full rounded-full ${mission.done ? "bg-[var(--success)]" : "bg-[var(--primary-bright)]"}`} style={{ width: `${missionPercent(mission)}%` }} /></div>
               </div>
-              <span className={`text-right tabular-nums ${mission.done ? "font-bold text-[var(--success)]" : "text-[var(--muted)]"}`}>{mission.done ? "✓" : `${mission.progress}/${mission.target}`}</span>
+              <span className={`text-right tabular-nums ${mission.done ? "font-bold text-[var(--success)]" : "text-[var(--muted)]"}`}>{mission.done ? "✓" : mission.minRounds !== undefined ? `${mission.average ?? 0}% · ${mission.rounds ?? 0}/${mission.minRounds}` : `${mission.progress}/${mission.target}`}</span>
             </li>
           ))}
         </ul>
       </div>
       <div>
         <p className="mb-2 text-xs font-semibold text-[var(--muted)]">{t("detailBadges")}</p>
-        <div className="grid grid-cols-5 gap-1.5">
+        <div className="grid grid-cols-3 gap-1.5">
           {row.badgeCounts.map((badge) => (
             <div key={badge.key} title={ta(`missionNames.${badge.key}`)} className={`flex flex-col items-center rounded-lg border border-[var(--border)] p-1.5 ${badge.count ? "" : "opacity-35 grayscale"}`}>
               <span className="text-lg">{ta(`missionIcons.${badge.key}`)}</span>

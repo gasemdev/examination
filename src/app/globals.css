@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
 :root {
+  /* ให้ส่วนควบคุมของเบราว์เซอร์ (ไอคอนปฏิทิน/นาฬิกา, scrollbar, dropdown) ใช้สีตามธีม ไม่งั้นไอคอนดำจมพื้นมืด */
+  color-scheme: dark;
   --background: #0d0e12;
   --foreground: #f4f3f8;
   --surface: #17181f;
@@ -39,6 +41,7 @@
 }
 
 :root[data-theme="light"] {
+  color-scheme: light;
   --background: #f4f5f8;
   --foreground: #20212a;
   --surface: #ffffff;
@@ -313,3 +316,8 @@ select:not(.appearance-none):not([multiple]) {
 .pop-in {
   animation: pop-in 0.15s ease-out;
 }
+
+/* ช่องตัวเลขที่ไม่ต้องมีลูกศรขึ้นลง (ช่องแคบ ให้เห็นตัวเลขครบ) */
+.no-spin { -moz-appearance: textfield; appearance: textfield; }
+.no-spin::-webkit-outer-spin-button,
+.no-spin::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }

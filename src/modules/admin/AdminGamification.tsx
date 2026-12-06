@@ -4,13 +4,13 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 
 import { useToast } from "@/components/ui/Toast";
-import { DEFAULT_GAMIFICATION, MISSION_KEYS, PERCENT_MISSIONS, RANK_KEYS, type GamificationConfig, type MissionKey } from "@/lib/gamification-config";
+import { DEFAULT_GAMIFICATION, MISSION_KEYS, missionRounds, PERCENT_MISSIONS, RANK_KEYS, type GamificationConfig, type MissionKey } from "@/lib/gamification-config";
 import { ghostButton, inputClass, primaryButton, sendAdmin, useAdminData } from "@/modules/admin/admin-ui";
 
 type RoundField = "minQuestions" | "passPercent" | "passBonus" | "excellentPercent" | "excellentBonus";
 const ROUND_FIELDS: RoundField[] = ["minQuestions", "passPercent", "passBonus", "excellentPercent", "excellentBonus"];
 
-const missionUnit = (key: MissionKey) => (PERCENT_MISSIONS.includes(key) ? "unitPercent" : key === "daily" ? "unitDays" : "unitQuestions");
+const missionUnit = (key: MissionKey) => (PERCENT_MISSIONS.includes(key) ? "unitPercent" : key === "daily" ? "unitDays" : key === "frequent" ? "unitRounds" : "unitQuestions");
 /** ช่องตัวเลข: ว่างไว้ระหว่างพิมพ์ได้ (เก็บเป็น NaN) ตอนบันทึกเซิร์ฟเวอร์ตรวจอีกรอบ */
 const toNumber = (value: string) => (value.trim() === "" ? Number.NaN : Number(value));
 const show = (value: number) => (Number.isNaN(value) ? "" : String(value));
@@ -50,7 +50,8 @@ export function GamificationSettings({ onSaved }: { onSaved?: () => void }) {
     if (window.confirm(t("gameResetConfirm"))) setDraft(structuredClone(DEFAULT_GAMIFICATION));
   }
 
-  const numberInput = "w-full min-w-0 text-center tabular-nums";
+  // no-spin: ซ่อนลูกศรขึ้นลงของช่องตัวเลข ไม่งั้นกินที่จนเห็นตัวเลขไม่ครบ (เช่น 1000)
+  const numberInput = "no-spin w-full min-w-0 text-center tabular-nums";
 
   return (
     <section className="app-panel space-y-6 p-6">
@@ -85,23 +86,27 @@ export function GamificationSettings({ onSaved }: { onSaved?: () => void }) {
           <div>
             <h3 className="mb-3 text-sm font-bold">🏅 {t("missionTitle")}</h3>
             <div className="space-y-2">
-              <div className="grid grid-cols-[2.5rem_1fr_5rem_5rem] gap-2 text-[11px] font-semibold text-[var(--muted)]">
-                <span>{t("missionEnabled")}</span><span /><span className="text-center">{t("missionTarget")}</span><span className="text-center">{t("missionBonus")}</span>
+              <div className="grid grid-cols-[2rem_1fr_4rem_6rem_5rem] gap-2 text-[11px] font-semibold text-[var(--muted)]">
+                <span>{t("missionEnabled")}</span><span /><span className="text-center" title={t("missionRoundsHint")}>{t("missionRounds")}</span><span className="text-center">{t("missionTarget")}</span><span className="text-center">{t("missionBonus")}</span>
               </div>
               {MISSION_KEYS.map((key) => {
                 const mission = config.missions[key];
                 return (
-                  <div key={key} className={`grid grid-cols-[2.5rem_1fr_5rem_5rem] items-center gap-2 text-xs ${mission.enabled ? "" : "opacity-50"}`}>
+                  <div key={key} className={`grid grid-cols-[2rem_1fr_4rem_6rem_5rem] items-center gap-2 text-xs ${mission.enabled ? "" : "opacity-50"}`}>
                     <input type="checkbox" className="size-4 accent-[var(--primary)]" aria-label={`${t("missionEnabled")} ${ta(`missionNames.${key}`)}`} checked={mission.enabled} onChange={(event) => setMission(key, { enabled: event.target.checked })} />
                     <span className="min-w-0 truncate">{ta(`missionIcons.${key}`)} {ta(`missionNames.${key}`)}</span>
+                    {PERCENT_MISSIONS.includes(key) ? (
+                      <input type="number" min={1} aria-label={`${t("missionRounds")} ${ta(`missionNames.${key}`)}`} title={t("missionRoundsHint")} className={`${inputClass} ${numberInput}`} value={show(mission.rounds ?? missionRounds(config, key))} disabled={!mission.enabled} onChange={(event) => setMission(key, { rounds: toNumber(event.target.value) })} />
+                    ) : <span className="text-center text-[var(--muted)]">—</span>}
                     <div className="relative">
-                      <input type="number" min={1} aria-label={`${t("missionTarget")} ${ta(`missionNames.${key}`)}`} className={`${inputClass} ${numberInput} pr-7`} value={show(mission.target)} disabled={!mission.enabled} onChange={(event) => setMission(key, { target: toNumber(event.target.value) })} />
-                      <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-[var(--muted)]">{t(missionUnit(key))}</span>
+                      <input type="number" min={1} aria-label={`${t("missionTarget")} ${ta(`missionNames.${key}`)}`} className={`${inputClass} ${numberInput} pl-2 pr-9`} value={show(mission.target)} disabled={!mission.enabled} onChange={(event) => setMission(key, { target: toNumber(event.target.value) })} />
+                      <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] text-[var(--muted)]">{t(missionUnit(key))}</span>
                     </div>
                     <input type="number" min={0} aria-label={`${t("missionBonus")} ${ta(`missionNames.${key}`)}`} className={`${inputClass} ${numberInput}`} value={show(mission.bonus)} disabled={!mission.enabled} onChange={(event) => setMission(key, { bonus: toNumber(event.target.value) })} />
                   </div>
                 );
               })}
+              <p className="pt-1 text-[11px] text-[var(--muted)]">💡 {t("missionRoundsHint")}</p>
             </div>
           </div>
 

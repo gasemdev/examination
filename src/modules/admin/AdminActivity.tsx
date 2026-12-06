@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { ListPagination, usePageState } from "@/components/ui/Pagination";
 import { pageOf, type Paged } from "@/lib/pagination";
 import { EXAM_SCHEDULE_TRACKS, type ExamSchedule, type ExamScheduleTrack } from "@/config/exam-schedule";
+import { DatePicker } from "@/components/ui/DatePicker";
 import { useToast } from "@/components/ui/Toast";
 import { AdminLeaderboard } from "@/modules/admin/AdminLeaderboard";
 import { GamificationSettings } from "@/modules/admin/AdminGamification";
@@ -133,10 +134,10 @@ function ExamScheduleSetting() {
       </div>
       <div className="grid gap-4 sm:grid-cols-3">
         {EXAM_SCHEDULE_TRACKS.map((track) => (
-          <label key={track} className="block space-y-1.5">
+          <div key={track} className="space-y-1.5">
             <span className="block text-xs font-semibold text-[var(--muted)]">{tDashboard(TRACK_LABEL[track])}</span>
-            <input type="datetime-local" className={inputClass} value={valueOf(track)} disabled={!data} onChange={(event) => setEdits((current) => ({ ...current, [track]: event.target.value }))} />
-          </label>
+            <DatePicker withTime aria-label={tDashboard(TRACK_LABEL[track])} value={valueOf(track)} disabled={!data} onChange={(value) => setEdits((current) => ({ ...current, [track]: value }))} />
+          </div>
         ))}
       </div>
     </section>
@@ -184,8 +185,8 @@ export function AttemptList({ userId }: { userId?: number }) {
           <option value="completed">{t("activity.completed")}</option>
           <option value="inProgress">{t("activity.inProgress")}</option>
         </select>
-        <input type="date" className={inputClass} aria-label={t("activity.from")} title={t("activity.from")} value={filters.from} max={filters.to || undefined} onChange={(event) => setFilter("from", event.target.value)} />
-        <input type="date" className={inputClass} aria-label={t("activity.to")} title={t("activity.to")} value={filters.to} min={filters.from || undefined} onChange={(event) => setFilter("to", event.target.value)} />
+        <DatePicker aria-label={t("activity.from")} title={t("activity.from")} placeholder={t("activity.from")} value={filters.from} max={filters.to || undefined} onChange={(value) => setFilter("from", value)} />
+        <DatePicker aria-label={t("activity.to")} title={t("activity.to")} placeholder={t("activity.to")} value={filters.to} min={filters.from || undefined} onChange={(value) => setFilter("to", value)} />
       </div>
       {filtered ? <button type="button" className={ghostButton} onClick={() => setFilters(emptyFilters)}>{t("activity.clear")}</button> : null}
 

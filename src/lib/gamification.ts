@@ -1,5 +1,5 @@
 import { thaiDayKey, thaiDayStart } from "@/lib/activity";
-import { MISSION_KEYS, RANK_KEYS, type GamificationConfig, type MissionKey } from "@/lib/gamification-config";
+import { MISSION_KEYS, missionRounds, RANK_KEYS, type GamificationConfig, type MissionKey } from "@/lib/gamification-config";
 
 /**
  * แต้ม ภารกิจ เหรียญตรา และยศของนักเรียน คำนวณจากผลสอบที่ส่งแล้วทั้งหมด (ไม่เก็บแยกในฐานข้อมูล)
@@ -22,22 +22,28 @@ export type ScoredAttempt = {
 
 export * from "@/lib/gamification-config";
 
-const bestScore = (attempts: ScoredAttempt[]) => Math.max(0, ...attempts.map((attempt) => Math.round(attempt.score)));
+const averageScore = (attempts: ScoredAttempt[]) => (attempts.length ? Math.round(attempts.reduce((sum, attempt) => sum + attempt.score, 0) / attempts.length) : 0);
 
-/** ความคืบหน้าของภารกิจในสัปดาห์ (attempts = รอบที่ส่งในสัปดาห์นั้น) */
+/**
+ * ความคืบหน้าของภารกิจในสัปดาห์ (attempts = รอบที่ส่งในสัปดาห์นั้น)
+ * ภารกิจด้านคะแนน: ต้องส่งครบจำนวนรอบขั้นต่ำ และคะแนนเฉลี่ยของทุกรอบที่นับต้องถึงเป้า
+ */
 function missionProgress(key: MissionKey, attempts: ScoredAttempt[], config: GamificationConfig) {
+  const target = config.missions[key].target;
   const counted = attempts.filter((attempt) => attempt.totalQuestions >= config.minQuestions);
-  switch (key) {
-    case "pass":
-    case "excellent":
-      return bestScore(counted);
-    case "examPass":
-      return bestScore(counted.filter((attempt) => attempt.mode === "EXAM" && !attempt.isDaily));
-    case "daily":
-      return new Set(attempts.filter((attempt) => attempt.isDaily).map((attempt) => thaiDayKey(attempt.completedAt))).size;
-    case "correct":
-      return attempts.reduce((sum, attempt) => sum + attempt.correctAnswers, 0);
+  if (key === "pass" || key === "excellent" || key === "examPass") {
+    const scored = key === "examPass" ? counted.filter((attempt) => attempt.mode === "EXAM" && !attempt.isDaily) : counted;
+    const minRounds = missionRounds(config, key);
+    const average = averageScore(scored);
+    return { progress: Math.min(average, target), done: scored.length >= minRounds && average >= target, average, rounds: scored.length, minRounds };
   }
+  const value = key === "daily"
+    ? new Set(attempts.filter((attempt) => attempt.isDaily).map((attempt) => thaiDayKey(attempt.completedAt))).size
+    : key === "frequent"
+      // สอบบ่อย: นับรอบที่ส่ง (เฉพาะรอบที่มีข้อถึงขั้นต่ำ กันกดส่งรอบละ 1–2 ข้อ)
+      ? counted.length
+      : attempts.reduce((sum, attempt) => sum + attempt.correctAnswers, 0);
+  return { progress: Math.min(value, target), done: value >= target };
 }
 
 export const enabledMissions = (config: GamificationConfig) => MISSION_KEYS.filter((key) => config.missions[key].enabled);
@@ -74,8 +80,7 @@ export function thaiWeekStart(date: Date) {
 export function weekSummary(attempts: ScoredAttempt[], config: GamificationConfig) {
   const missions = enabledMissions(config).map((key) => {
     const { target, bonus } = config.missions[key];
-    const progress = missionProgress(key, attempts, config);
-    return { key, target, bonus, progress: Math.min(progress, target), done: progress >= target };
+    return { key, target, bonus, ...missionProgress(key, attempts, config) };
   });
   const points = attempts.reduce((sum, attempt) => sum + attemptPoints(attempt, config), 0) + missions.reduce((sum, mission) => sum + (mission.done ? mission.bonus : 0), 0);
   return { points, missions };

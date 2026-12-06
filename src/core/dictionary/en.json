@@ -219,7 +219,12 @@
     "setHistory": "Taken {count} times · best {best}%",
     "sevenDaysSubtitle": "Rounds submitted per day (all modes)",
     "sevenDaysTotal": "{count} rounds",
-    "admin": "Admin"
+    "admin": "Admin",
+    "rankBadgeTitle": "Your rank",
+    "rankBadgeHint": "Missions",
+    "rankBadgeAria": "Rank {rank}, {points} total points. Open missions",
+    "badgeShowcase": "Mission badges earned repeatedly",
+    "badgeShowcaseTitle": "{mission}: completed in {weeks} weeks · open missions"
   },
   "exam": {
     "awayWarning": "If you leave the exam for more than {minutes} minutes, your answers are submitted and scored automatically",
@@ -705,15 +710,18 @@
       "unitDays": "days",
       "unitQuestions": "questions",
       "rankTitle": "Ranks by total points",
-      "rankMin": "From (pts)"
+      "rankMin": "From (pts)",
+      "missionRounds": "Rounds",
+      "missionRoundsHint": "Score missions (%) need the minimum number of rounds this week, and the average score of all rounds is compared with the target",
+      "unitRounds": "rounds"
     },
     "close": "Close",
     "overview_pending": "{count} students awaiting approval",
     "leaderboard": {
       "title": "This week's leaderboard & missions",
-      "description": "All students sorted by this week's points. Highlighted rows are the top {size} students see on their own page (with shortened names)",
+      "description": "Points, missions and ranks of students this week",
       "weekFrom": "week of {date}",
-      "search": "Search name or email",
+      "search": "Search students by name or email",
       "loading": "Loading...",
       "empty": "No students yet",
       "total": "{points} total",
@@ -734,7 +742,9 @@
       "detailRank": "Rank Lv.{level}",
       "detailMissions": "Mission progress this week",
       "detailBadges": "Badges earned",
-      "detailAttempts": "{count} attempts submitted"
+      "detailAttempts": "{count} attempts submitted",
+      "listTitle": "Student ranking",
+      "listHint": "Sorted by this week's points · highlighted rows are the top {size} students see (with shortened names) · click a row for details"
     }
   },
   "legal": {
@@ -913,21 +923,24 @@
       "excellent": "Excellent score",
       "examPass": "Real exam passed",
       "daily": "Daily habit",
-      "correct": "100 correct answers"
+      "correct": "100 correct answers",
+      "frequent": "Frequent tester"
     },
     "missionDescriptions": {
-      "pass": "Submit a round of {min}+ questions scoring {target}% or more",
-      "excellent": "Submit a round of {min}+ questions scoring {target}% or more",
-      "examPass": "Score {target}% or more in a timed real exam",
+      "pass": "Submit at least {rounds} rounds of {min}+ questions averaging {target}% or more",
+      "excellent": "Submit at least {rounds} rounds of {min}+ questions averaging {target}% or more",
+      "examPass": "Take at least {rounds} timed real exams averaging {target}% or more",
       "daily": "Do the daily challenge on {target} days this week",
-      "correct": "Answer {target} questions correctly this week"
+      "correct": "Answer {target} questions correctly this week",
+      "frequent": "Submit {target} rounds of {min}+ questions this week"
     },
     "missionIcons": {
       "pass": "🎯",
       "excellent": "🌟",
       "examPass": "🏅",
       "daily": "📅",
-      "correct": "✅"
+      "correct": "✅",
+      "frequent": "📚"
     },
     "ranks": {
       "cadet": "Police Cadet",
@@ -941,6 +954,8 @@
       "captain": "Police Captain",
       "major": "Police Major"
     },
-    "positionBadge": "Rank #{position}"
+    "positionBadge": "Rank #{position}",
+    "missionAverage": "Avg {average}% · {rounds}/{minRounds} rounds",
+    "back": "Back to overview"
   }
 }

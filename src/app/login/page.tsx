@@ -180,7 +180,7 @@ function LoginContent() {
 
     return (
       <main className="app-shell flex min-h-dvh justify-center px-4 py-3 sm:px-5 sm:py-5">
-        <section className="app-panel my-auto w-full max-w-md p-5 md:p-6">
+        <section className={`app-panel my-auto w-full p-5 md:p-6 ${isRegister ? "max-w-md lg:max-w-2xl" : "max-w-md"}`}>
           <div className="flex items-start justify-between gap-2"><BrandMark href={`/${locale}/login`} compact /><div className="flex gap-2"><LanguageSwitcher /><ThemeToggle /></div></div>
           <div className="mt-2 text-center sm:-mt-2"><h1 className="text-lg font-extrabold text-[var(--foreground)]">{t("brand")}</h1><p className="mt-1 text-xs font-semibold text-[#7e72ff]">{t("track")}</p><p className="mt-2 text-[10px] text-[var(--muted)]">{t("subtitle", { questions: stats?.questionsPerSet ?? 150, hours: formatHours(stats?.examMinutes) })}</p><span className="mt-2 inline-block rounded-full border border-[#245a2d] bg-[#14291a] px-3 py-1 text-[10px] font-semibold text-[#9be56b]">👥 {t("users", { count: formatCount(stats?.users) })}</span></div>
           {resetToken !== null ? (
@@ -190,12 +190,15 @@ function LoginContent() {
           ) : isRegister ? (
             <form onSubmit={handleRegister} className="mt-4 space-y-3">
               <h2 className="text-center text-sm font-bold">{t("registerTitle")}</h2>
+              {/* จอใหญ่ (lg) เรียง 2 ช่องต่อแถว: ชื่อ/ชื่ออังกฤษ อีเมล/ชื่อผู้ใช้ รหัสผ่าน/ยืนยัน แท็บเล็ตและมือถือเรียงทีละช่อง */}
+              <div className="grid gap-3 lg:grid-cols-2 lg:gap-x-4">
               <label className="block text-xs font-semibold">{t("name")}<input required autoComplete="name" maxLength={100} value={registration.name} onChange={(event) => setRegistration((current) => ({ ...current, name: event.target.value }))} className={fieldClass} placeholder={t("namePlaceholder")} /></label>
               <label className="block text-xs font-semibold">{t("nameEn")}<input autoComplete="off" lang="en" maxLength={100} value={registration.nameEn} onChange={(event) => setRegistration((current) => ({ ...current, nameEn: event.target.value }))} className={fieldClass} placeholder={t("nameEnPlaceholder")} /></label>
               <label className="block text-xs font-semibold">{t("email")}<input required type="email" autoComplete="email" value={registration.email} onChange={(event) => setRegistration((current) => ({ ...current, email: event.target.value }))} className={fieldClass} placeholder={t("emailPlaceholder")} /></label>
               <label className="block text-xs font-semibold">{t("username")}<input autoComplete="username" maxLength={50} value={registration.username} onChange={(event) => setRegistration((current) => ({ ...current, username: event.target.value }))} className={fieldClass} placeholder={t("usernamePlaceholder")} /></label>
               <label className="block text-xs font-semibold">{t("newPassword")}<span className="relative mt-2 block"><input required type={showPassword ? "text" : "password"} autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} className={`${fieldBase} pr-11`} placeholder={t("newPasswordPlaceholder")} />{passwordToggle}</span></label>
               <label className="block text-xs font-semibold">{t("confirmPassword")}<input required type={showPassword ? "text" : "password"} autoComplete="new-password" value={registration.confirm} onChange={(event) => setRegistration((current) => ({ ...current, confirm: event.target.value }))} className={fieldClass} placeholder={t("confirmPasswordPlaceholder")} /></label>
+              </div>
               {errorBox}
               {submitButton(t("registerSubmit"), t("registering"))}
             </form>

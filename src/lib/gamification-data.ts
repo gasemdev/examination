@@ -41,7 +41,7 @@ export function withPositions<T extends { points: number }>(rows: T[]) {
 }
 
 const GAMIFICATION_KEY = "gamification";
-const missionSchema = z.object({ enabled: z.boolean(), bonus: z.number().int().min(0).max(10000), target: z.number().int().min(1).max(10000) });
+const missionSchema = z.object({ enabled: z.boolean(), bonus: z.number().int().min(0).max(10000), target: z.number().int().min(1).max(10000), rounds: z.number().int().min(1).max(50).optional() });
 
 /** รูปแบบค่าตั้งแต้ม/ภารกิจ/ยศ ที่แอดมินส่งมา (ตรวจทั้งชุด) */
 export const gamificationSchema = z.object({
@@ -65,7 +65,10 @@ export async function getGamificationConfig(): Promise<GamificationConfig> {
   const setting = await prisma.appSetting.findUnique({ where: { key: GAMIFICATION_KEY } });
   if (!setting) return DEFAULT_GAMIFICATION;
   try {
-    const parsed = gamificationSchema.safeParse(JSON.parse(setting.value));
+    // ค่าที่บันทึกไว้ก่อนมีภารกิจใหม่จะไม่มี key นั้น เติมค่าเริ่มต้นก่อนตรวจ (ไม่งั้นทั้งชุดกลับเป็นค่าเริ่มต้น)
+    const stored = JSON.parse(setting.value) as Partial<GamificationConfig>;
+    const merged = { ...DEFAULT_GAMIFICATION, ...stored, missions: { ...DEFAULT_GAMIFICATION.missions, ...stored.missions } };
+    const parsed = gamificationSchema.safeParse(merged);
     return parsed.success ? parsed.data : DEFAULT_GAMIFICATION;
   } catch {
     return DEFAULT_GAMIFICATION;

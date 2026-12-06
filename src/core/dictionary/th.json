@@ -219,7 +219,12 @@
     "setHistory": "ทำแล้ว {count} ครั้ง · ดีที่สุด {best}%",
     "sevenDaysSubtitle": "จำนวนรอบที่ส่งในแต่ละวัน (ทุกโหมด)",
     "sevenDaysTotal": "รวม {count} รอบ",
-    "admin": "จัดการระบบ"
+    "admin": "จัดการระบบ",
+    "rankBadgeTitle": "ยศของคุณ",
+    "rankBadgeHint": "ดูภารกิจ",
+    "rankBadgeAria": "ยศ {rank} แต้มสะสม {points} กดเพื่อดูภารกิจ",
+    "badgeShowcase": "เหรียญภารกิจที่ทำสำเร็จต่อเนื่อง",
+    "badgeShowcaseTitle": "{mission}: ทำสำเร็จ {weeks} สัปดาห์ · กดเพื่อดูภารกิจ"
   },
   "exam": {
     "awayWarning": "หากออกจากหน้าสอบนานเกิน {minutes} นาที ระบบจะส่งคำตอบและคำนวณคะแนนโดยอัตโนมัติ",
@@ -705,15 +710,18 @@
       "unitDays": "วัน",
       "unitQuestions": "ข้อ",
       "rankTitle": "ยศตามแต้มสะสม",
-      "rankMin": "ตั้งแต่ (แต้ม)"
+      "rankMin": "ตั้งแต่ (แต้ม)",
+      "missionRounds": "รอบ",
+      "missionRoundsHint": "ภารกิจด้านคะแนน (%) ต้องส่งครบจำนวนรอบขั้นต่ำในสัปดาห์ และใช้คะแนนเฉลี่ยของทุกรอบเทียบกับเป้า",
+      "unitRounds": "รอบ"
     },
     "close": "ปิด",
     "overview_pending": "นักเรียนรออนุมัติ {count} คน",
     "leaderboard": {
       "title": "อันดับและภารกิจสัปดาห์นี้",
-      "description": "นักเรียนทุกคนเรียงตามแต้มสัปดาห์นี้ แถวที่ไฮไลต์คือ {size} อันดับแรกที่นักเรียนเห็นในหน้าของตัวเอง (นักเรียนเห็นชื่อแบบย่อ)",
+      "description": "สถิติแต้ม ภารกิจ และยศของนักเรียนในสัปดาห์นี้",
       "weekFrom": "สัปดาห์เริ่ม {date}",
-      "search": "ค้นหาชื่อหรืออีเมล",
+      "search": "ค้นหานักเรียนด้วยชื่อหรืออีเมล",
       "loading": "กำลังโหลด...",
       "empty": "ยังไม่มีนักเรียน",
       "total": "สะสม {points}",
@@ -734,7 +742,9 @@
       "detailRank": "ยศ Lv.{level}",
       "detailMissions": "ความคืบหน้าภารกิจสัปดาห์นี้",
       "detailBadges": "เหรียญตราสะสม",
-      "detailAttempts": "ส่งข้อสอบแล้ว {count} รอบ"
+      "detailAttempts": "ส่งข้อสอบแล้ว {count} รอบ",
+      "listTitle": "อันดับนักเรียน",
+      "listHint": "เรียงตามแต้มสัปดาห์นี้ · แถวที่ไฮไลต์คือ {size} อันดับแรกที่นักเรียนเห็น (นักเรียนเห็นชื่อแบบย่อ) · กดที่แถวเพื่อดูรายละเอียด"
     }
   },
   "legal": {
@@ -913,21 +923,24 @@
       "excellent": "คะแนนดีเยี่ยม",
       "examPass": "สอบจริงผ่านเกณฑ์",
       "daily": "ขยันประจำวัน",
-      "correct": "ตอบถูก 100 ข้อ"
+      "correct": "ตอบถูก 100 ข้อ",
+      "frequent": "สอบบ่อย"
     },
     "missionDescriptions": {
-      "pass": "ส่งข้อสอบ {min} ข้อขึ้นไปได้คะแนน {target}% ขึ้นไป",
-      "excellent": "ส่งข้อสอบ {min} ข้อขึ้นไปได้คะแนน {target}% ขึ้นไป",
-      "examPass": "สอบจริง (จับเวลา) ได้คะแนน {target}% ขึ้นไป",
+      "pass": "ส่งข้อสอบ {min} ข้อขึ้นไปอย่างน้อย {rounds} รอบ คะแนนเฉลี่ย {target}% ขึ้นไป",
+      "excellent": "ส่งข้อสอบ {min} ข้อขึ้นไปอย่างน้อย {rounds} รอบ คะแนนเฉลี่ย {target}% ขึ้นไป",
+      "examPass": "สอบจริง (จับเวลา) อย่างน้อย {rounds} รอบ คะแนนเฉลี่ย {target}% ขึ้นไป",
       "daily": "ทำโจทย์ประจำวัน {target} วันในสัปดาห์",
-      "correct": "ตอบถูกรวม {target} ข้อในสัปดาห์"
+      "correct": "ตอบถูกรวม {target} ข้อในสัปดาห์",
+      "frequent": "ส่งข้อสอบ {min} ข้อขึ้นไปครบ {target} รอบในสัปดาห์"
     },
     "missionIcons": {
       "pass": "🎯",
       "excellent": "🌟",
       "examPass": "🏅",
       "daily": "📅",
-      "correct": "✅"
+      "correct": "✅",
+      "frequent": "📚"
     },
     "ranks": {
       "cadet": "นักเรียนนายสิบ",
@@ -941,6 +954,8 @@
       "captain": "ร้อยตำรวจเอก",
       "major": "พันตำรวจตรี"
     },
-    "positionBadge": "อันดับ {position}"
+    "positionBadge": "อันดับ {position}",
+    "missionAverage": "เฉลี่ย {average}% · {rounds}/{minRounds} รอบ",
+    "back": "กลับหน้าภาพรวม"
   }
 }
