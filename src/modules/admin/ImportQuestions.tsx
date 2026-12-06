@@ -228,7 +228,7 @@ export function ImportQuestions({ subjectNames, examTitles, onClose, onImported 
         </button>
       </>}
     >
-      <div className="space-y-2 text-sm text-[var(--muted)]">
+      <div className="space-y-2 text-sm text-[var(--muted)] font-medium">
         <p>{t("import.help")}</p>
         <ul className="list-disc space-y-1 pl-5 text-xs">
           <li>{t("import.helpAnswer")}</li>
@@ -254,7 +254,7 @@ export function ImportQuestions({ subjectNames, examTitles, onClose, onImported 
       >
         <UploadOutlined className="text-2xl text-[var(--primary-bright)]" />
         <span className="font-semibold">{busy && !preview ? t("import.reading") : fileName || t("import.choose")}</span>
-        <span className="text-xs text-[var(--muted)]">{t("import.accept")}</span>
+        <span className="text-xs text-[var(--muted)] font-medium">{t("import.accept")}</span>
         <input ref={inputRef} type="file" accept=".xlsx,.csv,.pdf" className="hidden" onChange={(event) => void handleFile(event.target.files?.[0])} />
       </label>
 
@@ -281,7 +281,7 @@ export function ImportQuestions({ subjectNames, examTitles, onClose, onImported 
             <Chip tone="success">{t("import.validCount", { count: preview.valid })}</Chip>
             {preview.invalid ? <Chip tone="danger">{t("import.invalidCount", { count: preview.invalid })}</Chip> : null}
             {preview.invalid ? (
-              <label className="ml-auto flex items-center gap-2 text-xs text-[var(--muted)]"><input type="checkbox" checked={onlyProblems} onChange={(event) => setOnlyProblems(event.target.checked)} />{t("import.onlyProblems")}</label>
+              <label className="ml-auto flex items-center gap-2 text-xs text-[var(--muted)] font-medium"><input type="checkbox" checked={onlyProblems} onChange={(event) => setOnlyProblems(event.target.checked)} />{t("import.onlyProblems")}</label>
             ) : null}
           </div>
           {preview.unresolved.subjects.length || preview.unresolved.exams.length ? (
@@ -289,8 +289,8 @@ export function ImportQuestions({ subjectNames, examTitles, onClose, onImported 
               <p className="font-semibold text-[var(--warning-tile-text)]">{t("import.mapTitle")}</p>
               {([["subjects", preview.unresolved.subjects, subjectNames], ["exams", preview.unresolved.exams, examTitles]] as const).flatMap(([kind, list, options]) => list.map((entry) => (
                 <label key={`${kind}-${entry.name}`} className="grid items-center gap-2 sm:grid-cols-[1fr_auto_1fr]">
-                  <span className="truncate">“{entry.name}” <span className="text-xs text-[var(--muted)]">({t(kind === "subjects" ? "import.mapSubjectCount" : "import.mapExamCount", { count: entry.count })})</span></span>
-                  <span className="hidden text-[var(--muted)] sm:block">→</span>
+                  <span className="truncate">“{entry.name}” <span className="text-xs text-[var(--muted)] font-medium">({t(kind === "subjects" ? "import.mapSubjectCount" : "import.mapExamCount", { count: entry.count })})</span></span>
+                  <span className="hidden text-[var(--muted)] font-medium sm:block">→</span>
                   <select className={inputClass} disabled={busy} value="" onChange={(event) => void changeDefaults(defaults, { ...mapping, [kind]: { ...mapping[kind], [mapKey(entry.name)]: event.target.value } })}>
                     <option value="">{t(kind === "subjects" ? "import.mapPickSubject" : "import.mapPickExam")}</option>
                     {entry.suggestions.length ? <optgroup label={t("import.mapSuggested")}>{entry.suggestions.map((name) => <option key={name} value={name}>{name}</option>)}</optgroup> : null}
@@ -304,10 +304,10 @@ export function ImportQuestions({ subjectNames, examTitles, onClose, onImported 
             {shown.map((item, index) => (
               <li key={`${item.row}-${index}`} className={`px-4 py-3 text-sm ${item.errors.length ? "bg-[rgba(242,100,118,0.06)]" : ""}`}>
                 <div className="flex items-start gap-3">
-                  <span className="w-12 shrink-0 text-xs text-[var(--muted)]">{t(source === "pdf" ? "import.questionNo" : "import.row", { row: item.row })}</span>
+                  <span className="w-12 shrink-0 text-xs text-[var(--muted)] font-medium">{t(source === "pdf" ? "import.questionNo" : "import.row", { row: item.row })}</span>
                   <div className="min-w-0 flex-1">
                     <p className="line-clamp-2">{item.question || "—"}</p>
-                    <p className="mt-1 text-xs text-[var(--muted)]">
+                    <p className="mt-1 text-xs text-[var(--muted)] font-medium">
                       {item.subject || "—"} · {t(`difficulty.${item.difficulty}`)} · {t("import.answerIs", { answer: item.choices.find((choice) => choice.isCorrect)?.text ?? "—" })}
                       {item.exams.length ? ` · ${item.exams.join(", ")}` : ""}
                     </p>

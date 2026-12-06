@@ -86,21 +86,21 @@ export function AdminQuestions() {
         </select>
       </div>
 
-      {data ? <p className="text-sm text-[var(--muted)]">{t("questions.total", { count: data.total })}</p> : null}
+      {data ? <p className="text-sm text-[var(--muted)] font-medium">{t("questions.total", { count: data.total })}</p> : null}
       <div ref={listRef} className="app-panel scroll-mt-4 overflow-hidden">
         {!data ? <TableState error={!!error}>{error ?? t("loading")}</TableState> : data.items.length === 0 ? <TableState>{t("empty")}</TableState> : (
           <ul className="divide-y divide-[var(--border)]">
             {data.items.map((row) => (
               <li key={row.id} className={`flex flex-col gap-3 px-5 py-4 md:flex-row md:items-center ${row.isActive ? "" : "opacity-60"}`}>
                 <div className="min-w-0 flex-1">
-                  <p className="line-clamp-2 text-sm"><span className="text-[var(--muted)]">#{row.id}</span> {row.question}</p>
+                  <p className="line-clamp-2 text-sm"><span className="text-[var(--muted)] font-medium">#{row.id}</span> {row.question}</p>
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     <Chip>{row.subject}</Chip>
                     <Chip tone={difficultyTone[row.difficulty]}>{t(`difficulty.${row.difficulty}`)}</Chip>
                     {!row.isActive ? <Chip tone="danger">{t("questions.inactive")}</Chip> : null}
                     {row.exams.map((title) => <Chip key={title} tone="primary">{title}</Chip>)}
                     {row.exams.length === 0 ? <span title={t("questions.noExamHint")}><Chip tone="warning">{t("questions.noExam")}</Chip></span> : null}
-                    <span className="text-xs text-[var(--muted)]">{t("questions.answered", { count: row.answerCount })}</span>
+                    <span className="text-xs text-[var(--muted)] font-medium">{t("questions.answered", { count: row.answerCount })}</span>
                   </div>
                 </div>
                 <div className="flex shrink-0 gap-2">
@@ -190,7 +190,7 @@ function QuestionEditor({ id, subjects, exams, onClose, onSaved }: { id: number 
               </div>
             ))}
             {values.choices.length < 6 ? <button type="button" className={ghostButton} onClick={() => set("choices", [...values.choices, { text: "", isCorrect: false }])}>+ {t("questions.addChoice")}</button> : null}
-            <p className="text-xs text-[var(--muted)]">{t("questions.choiceHint")}</p>
+            <p className="text-xs text-[var(--muted)] font-medium">{t("questions.choiceHint")}</p>
           </div>
 
           <Field label={t("questions.explanation")}><textarea className={`${inputClass} min-h-20`} value={values.explanation} onChange={(event) => set("explanation", event.target.value)} /></Field>

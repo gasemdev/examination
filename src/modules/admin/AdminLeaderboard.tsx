@@ -55,7 +55,7 @@ export function AdminLeaderboard() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-lg font-bold">{t("title")}</h2>
-          <p className="mt-1 text-xs text-[var(--muted)]">{t("description")}{data ? ` · ${t("weekFrom", { date: formatDate(data.weekStart, locale) })}` : ""}</p>
+          <p className="mt-1 text-xs text-[var(--muted)] font-medium">{t("description")}{data ? ` · ${t("weekFrom", { date: formatDate(data.weekStart, locale) })}` : ""}</p>
         </div>
       </div>
 
@@ -65,10 +65,10 @@ export function AdminLeaderboard() {
       <div ref={listRef} className="flex scroll-mt-32 flex-wrap items-end justify-between gap-3 pt-2">
         <div className="min-w-0">
           <h3 className="font-bold">🏆 {t("listTitle")}</h3>
-          <p className="mt-1 text-xs text-[var(--muted)]">{t("listHint", { size: STUDENT_BOARD_SIZE })}</p>
+          <p className="mt-1 text-xs text-[var(--muted)] font-medium">{t("listHint", { size: STUDENT_BOARD_SIZE })}</p>
         </div>
         <label className="relative w-full sm:w-72">
-          <SearchOutlined className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]" />
+          <SearchOutlined className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)] font-medium" />
           <input type="search" aria-label={t("search")} className={`${inputClass} pl-9`} placeholder={t("search")} value={search} onChange={(event) => setSearch(event.target.value)} />
         </label>
       </div>
@@ -79,18 +79,18 @@ export function AdminLeaderboard() {
             {data.items.map((row) => (
               <li key={row.id}>
               <button type="button" onClick={() => setOpenId(openId === row.id ? null : row.id)} aria-expanded={openId === row.id} className={`w-full text-left transition hover:bg-[var(--surface-soft)] grid grid-cols-[3rem_1fr_auto] items-center gap-x-4 gap-y-2 px-5 py-4 text-sm lg:grid-cols-[3rem_1.4fr_1fr_1.2fr_6rem] lg:px-6 ${row.position !== null && row.position <= STUDENT_BOARD_SIZE ? "bg-[rgba(245,170,58,0.05)]" : ""}`}>
-                <span className="text-center text-lg font-bold">{row.position === null ? <span className="text-sm text-[var(--muted)]">—</span> : MEDALS[row.position - 1] ?? <span className="text-sm">#{row.position}</span>}</span>
+                <span className="text-center text-lg font-bold">{row.position === null ? <span className="text-sm text-[var(--muted)] font-medium">—</span> : MEDALS[row.position - 1] ?? <span className="text-sm">#{row.position}</span>}</span>
                 <div className="min-w-0">
                   <p className="truncate font-semibold">{localizedName(row, locale) ?? row.email}</p>
-                  <p className="truncate text-xs text-[var(--muted)]">{row.email}</p>
+                  <p className="truncate text-xs text-[var(--muted)] font-medium">{row.email}</p>
                 </div>
                 <div className="text-right lg:order-last">
                   <p className="font-bold tabular-nums text-[var(--warning)]">{ta("pointsUnit", { points: row.points.toLocaleString() })}</p>
-                  <p className="text-[11px] text-[var(--muted)]">{t("total", { points: row.totalPoints.toLocaleString() })}</p>
+                  <p className="text-[13px] text-[var(--muted)] font-medium">{t("total", { points: row.totalPoints.toLocaleString() })}</p>
                 </div>
-                <p className="col-span-3 text-xs lg:col-span-1">🎖️ {ta(`ranks.${row.rank}`)}<span className="ml-2 text-[var(--muted)]">🏵️ {row.badges}</span></p>
+                <p className="col-span-3 text-xs lg:col-span-1">🎖️ {ta(`ranks.${row.rank}`)}<span className="ml-2 text-[var(--muted)] font-medium">🏵️ {row.badges}</span></p>
                 <div className="col-span-3 flex flex-wrap gap-1 lg:col-span-1">
-                  {row.missionsDone.length === 0 ? <span className="text-xs text-[var(--muted)]">{t("noMissions")}</span> : row.missionsDone.map((key) => <Chip key={key} tone="success">{ta(`missionIcons.${key}`)} {ta(`missionNames.${key}`)}</Chip>)}
+                  {row.missionsDone.length === 0 ? <span className="text-xs text-[var(--muted)] font-medium">{t("noMissions")}</span> : row.missionsDone.map((key) => <Chip key={key} tone="success">{ta(`missionIcons.${key}`)} {ta(`missionNames.${key}`)}</Chip>)}
                 </div>
               </button>
               {openId === row.id ? <PlayerDetail row={row} /> : null}
@@ -123,7 +123,7 @@ function LeaderStatsPanel({ stats }: { stats: LeaderStats }) {
           <div key={card.label} className="app-panel p-4">
             <p className="text-xs font-semibold text-[var(--muted)]">{card.label}</p>
             <p className="mt-1.5 text-xl font-bold tabular-nums">{card.value}</p>
-            {card.note ? <p className="mt-0.5 text-[11px] text-[var(--muted)]">{card.note}</p> : null}
+            {card.note ? <p className="mt-0.5 text-[13px] text-[var(--muted)] font-medium">{card.note}</p> : null}
           </div>
         ))}
       </div>
@@ -133,7 +133,7 @@ function LeaderStatsPanel({ stats }: { stats: LeaderStats }) {
           <ul className="space-y-2.5">
             {stats.missions.map((mission) => (
               <li key={mission.key}>
-                <div className="flex items-center justify-between gap-2 text-xs"><span className="font-semibold">{ta(`missionIcons.${mission.key}`)} {ta(`missionNames.${mission.key}`)}</span><span className="text-[var(--muted)]">{t("missionStatLine", { done: mission.done, total: stats.students, bonus: mission.bonus })}</span></div>
+                <div className="flex items-center justify-between gap-2 text-xs"><span className="font-semibold">{ta(`missionIcons.${mission.key}`)} {ta(`missionNames.${mission.key}`)}</span><span className="text-[var(--muted)] font-medium">{t("missionStatLine", { done: mission.done, total: stats.students, bonus: mission.bonus })}</span></div>
                 <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-[var(--surface-soft)]"><div className="h-full rounded-full bg-[var(--success)]" style={{ width: `${stats.students ? Math.round((mission.done / stats.students) * 100) : 0}%` }} /></div>
               </li>
             ))}
@@ -144,9 +144,9 @@ function LeaderStatsPanel({ stats }: { stats: LeaderStats }) {
           <ul className="space-y-1.5">
             {stats.ranks.map((rank, index) => (
               <li key={rank.key} className="grid grid-cols-[8.5rem_1fr_3rem] items-center gap-2 text-xs">
-                <span className="truncate" title={t("rankFrom", { points: rank.minPoints.toLocaleString() })}><span className="text-[var(--muted)]">Lv.{index + 1}</span> {ta(`ranks.${rank.key}`)}</span>
+                <span className="truncate" title={t("rankFrom", { points: rank.minPoints.toLocaleString() })}><span className="text-[var(--muted)] font-medium">Lv.{index + 1}</span> {ta(`ranks.${rank.key}`)}</span>
                 <div className="h-1.5 overflow-hidden rounded-full bg-[var(--surface-soft)]"><div className="h-full rounded-full bg-[var(--warning)]" style={{ width: `${Math.round((rank.count / maxRank) * 100)}%` }} /></div>
-                <span className="text-right tabular-nums text-[var(--muted)]">{t("people", { count: rank.count })}</span>
+                <span className="text-right tabular-nums text-[var(--muted)] font-medium">{t("people", { count: rank.count })}</span>
               </li>
             ))}
           </ul>
@@ -168,10 +168,10 @@ function PlayerDetail({ row }: { row: LeaderRow }) {
       <div>
         <p className="text-xs font-semibold text-[var(--muted)]">{t("detailRank", { level: rankInfo.level })}</p>
         <p className="mt-0.5 font-bold">🎖️ {ta(`ranks.${rankInfo.key}`)}</p>
-        <p className="mt-1 text-xs text-[var(--muted)]">{ta("totalPoints", { points: row.totalPoints.toLocaleString() })}</p>
+        <p className="mt-1 text-xs text-[var(--muted)] font-medium">{ta("totalPoints", { points: row.totalPoints.toLocaleString() })}</p>
         <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--surface-soft)]"><div className="h-full rounded-full bg-[var(--warning)]" style={{ width: `${progress}%` }} /></div>
-        <p className="mt-1 text-[11px] text-[var(--muted)]">{rankInfo.nextKey && rankInfo.nextPoints !== null ? ta("nextRank", { points: (rankInfo.nextPoints - row.totalPoints).toLocaleString(), rank: ta(`ranks.${rankInfo.nextKey}`) }) : ta("maxRank")}</p>
-        <p className="mt-2 text-[11px] text-[var(--muted)]">{t("detailAttempts", { count: row.attempts })}</p>
+        <p className="mt-1 text-[13px] text-[var(--muted)] font-medium">{rankInfo.nextKey && rankInfo.nextPoints !== null ? ta("nextRank", { points: (rankInfo.nextPoints - row.totalPoints).toLocaleString(), rank: ta(`ranks.${rankInfo.nextKey}`) }) : ta("maxRank")}</p>
+        <p className="mt-2 text-[13px] text-[var(--muted)] font-medium">{t("detailAttempts", { count: row.attempts })}</p>
       </div>
       <div>
         <p className="mb-2 text-xs font-semibold text-[var(--muted)]">{t("detailMissions")}</p>
@@ -182,7 +182,7 @@ function PlayerDetail({ row }: { row: LeaderRow }) {
                 <p className="truncate">{ta(`missionIcons.${mission.key}`)} {ta(`missionNames.${mission.key}`)}</p>
                 <div className="mt-0.5 h-1 overflow-hidden rounded-full bg-[var(--surface-soft)]"><div className={`h-full rounded-full ${mission.done ? "bg-[var(--success)]" : "bg-[var(--primary-bright)]"}`} style={{ width: `${missionPercent(mission)}%` }} /></div>
               </div>
-              <span className={`text-right tabular-nums ${mission.done ? "font-bold text-[var(--success)]" : "text-[var(--muted)]"}`}>{mission.done ? "✓" : mission.minRounds !== undefined ? `${mission.average ?? 0}% · ${mission.rounds ?? 0}/${mission.minRounds}` : `${mission.progress}/${mission.target}`}</span>
+              <span className={`text-right tabular-nums ${mission.done ? "font-bold text-[var(--success)]" : "text-[var(--muted)] font-medium"}`}>{mission.done ? "✓" : mission.minRounds !== undefined ? `${mission.average ?? 0}% · ${mission.rounds ?? 0}/${mission.minRounds}` : `${mission.progress}/${mission.target}`}</span>
             </li>
           ))}
         </ul>
@@ -193,7 +193,7 @@ function PlayerDetail({ row }: { row: LeaderRow }) {
           {row.badgeCounts.map((badge) => (
             <div key={badge.key} title={ta(`missionNames.${badge.key}`)} className={`flex flex-col items-center rounded-lg border border-[var(--border)] p-1.5 ${badge.count ? "" : "opacity-35 grayscale"}`}>
               <span className="text-lg">{ta(`missionIcons.${badge.key}`)}</span>
-              <span className="text-[10px] font-bold">{badge.count ? ta("badgeCount", { count: badge.count }) : "—"}</span>
+              <span className="text-[12px] font-bold">{badge.count ? ta("badgeCount", { count: badge.count }) : "—"}</span>
             </div>
           ))}
         </div>

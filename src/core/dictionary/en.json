@@ -232,7 +232,8 @@
     "rankBadgeAria": "Rank {rank}, {points} total points. Open missions",
     "badgeShowcase": "Mission badges earned repeatedly",
     "badgeShowcaseTitle": "{mission}: completed in {weeks} weeks · open missions",
-    "trackLockedHint": "Your account's track. Contact an admin for other tracks"
+    "trackLockedHint": "Your account's track. Contact an admin for other tracks",
+    "examDateLabel": "Exam day"
   },
   "exam": {
     "awayWarning": "If you leave the exam for more than {minutes} minutes, your answers are submitted and scored automatically",

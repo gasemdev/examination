@@ -188,7 +188,7 @@ function LoginContent() {
   const googleHref = googleLoginUrl(locale, next);
 
   if (showLoginForm) {
-    const passwordToggle = <button type="button" onClick={() => setShowPassword((visible) => !visible)} aria-label={showPassword ? t("hidePassword") : t("showPassword")} aria-pressed={showPassword} title={showPassword ? t("hidePassword") : t("showPassword")} className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-r-lg text-base text-[var(--muted)] transition hover:text-[var(--foreground)] focus-visible:text-[var(--foreground)] focus-visible:outline-none">{showPassword ? <EyeInvisibleOutlined /> : <EyeOutlined />}</button>;
+    const passwordToggle = <button type="button" onClick={() => setShowPassword((visible) => !visible)} aria-label={showPassword ? t("hidePassword") : t("showPassword")} aria-pressed={showPassword} title={showPassword ? t("hidePassword") : t("showPassword")} className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-r-lg text-base text-[var(--muted)] font-medium transition hover:text-[var(--foreground)] focus-visible:text-[var(--foreground)] focus-visible:outline-none">{showPassword ? <EyeInvisibleOutlined /> : <EyeOutlined />}</button>;
     const errorBox = <ErrorBox>{shownError}</ErrorBox>;
     const submitButton = (label: string, busy: string) => <button disabled={submitting} className={submitClass}>{submitting ? busy : label}</button>;
     const demoButton = <button type="button" onClick={handleDemo} disabled={submitting} className={`${outlineButton} mt-2 w-full disabled:opacity-60`}>{t("demoLogin")}</button>;
@@ -197,7 +197,7 @@ function LoginContent() {
       <main className="app-shell flex min-h-dvh justify-center px-4 py-3 sm:px-5 sm:py-5">
         <section className={`app-panel my-auto w-full p-5 md:p-6 ${isRegister ? "max-w-md lg:max-w-2xl" : "max-w-md"}`}>
           <div className="flex items-start justify-between gap-2"><BrandMark href={`/${locale}/login`} compact /><div className="flex gap-2"><LanguageSwitcher /><ThemeToggle /></div></div>
-          <div className="mt-2 text-center sm:-mt-2"><h1 className="text-lg font-extrabold text-[var(--foreground)]">{t("brand")}</h1><p className="mt-1 text-xs font-semibold text-[#7e72ff]">{t("track")}</p><p className="mt-2 text-[10px] text-[var(--muted)]">{t("subtitle", { questions: stats?.questionsPerSet ?? 150, hours: formatHours(stats?.examMinutes) })}</p><span className="mt-2 inline-block rounded-full border border-[#245a2d] bg-[#14291a] px-3 py-1 text-[10px] font-semibold text-[#9be56b]">👥 {t("users", { count: formatCount(stats?.users) })}</span></div>
+          <div className="mt-2 text-center sm:-mt-2"><h1 className="text-lg font-extrabold text-[var(--foreground)]">{t("brand")}</h1><p className="mt-1 text-xs font-semibold text-[#7e72ff]">{t("track")}</p><p className="mt-2 text-[12px] text-[var(--muted)] font-medium">{t("subtitle", { questions: stats?.questionsPerSet ?? 150, hours: formatHours(stats?.examMinutes) })}</p><span className="mt-2 inline-block rounded-full border border-[#245a2d] bg-[#14291a] px-3 py-1 text-[12px] font-semibold text-[#9be56b]">👥 {t("users", { count: formatCount(stats?.users) })}</span></div>
           {resetToken !== null ? (
             <ResetPasswordForm key={resetToken} token={resetToken} onDone={finishLogin} onPending={() => router.replace(`/${locale}/login?mode=form&notice=reset`)} onRequestNew={() => switchMode("forgot")} onBack={() => switchMode("form")} />
           ) : isForgot ? (
@@ -216,7 +216,7 @@ function LoginContent() {
               </div>
               <div>
                 <p className="text-xs font-semibold">{t("chooseTrack")}</p>
-                <p className="mb-2 mt-0.5 text-[10px] text-[var(--muted)]">{t("chooseTrackHint")}</p>
+                <p className="mb-2 mt-0.5 text-[12px] text-[var(--muted)] font-medium">{t("chooseTrackHint")}</p>
                 <TrackChoiceGrid value={examTrack} onChange={setExamTrack} />
               </div>
               {errorBox}
@@ -232,12 +232,12 @@ function LoginContent() {
             </form>
           )}
           {resetToken === null && !isForgot && <>
-          <div className="my-3 flex items-center gap-3 text-[10px] text-[var(--muted)]"><span className="h-px flex-1 bg-[var(--border)]" />{t("or")}<span className="h-px flex-1 bg-[var(--border)]" /></div>
+          <div className="my-3 flex items-center gap-3 text-[12px] text-[var(--muted)] font-medium"><span className="h-px flex-1 bg-[var(--border)]" />{t("or")}<span className="h-px flex-1 bg-[var(--border)]" /></div>
           {isRegister ? (
             <>
               <a href={googleHref} className={`${outlineButton} w-full`}><GoogleIcon /> {t("googleSignup")}</a>
-              <p className="mt-2 text-center text-[10px] text-[#7167de]">{t("registerGoogleHint")}</p>
-              <p className="mt-3 text-center text-xs text-[var(--muted)]">{t("haveAccount")} <button type="button" onClick={() => switchMode("form")} className="font-semibold text-[#7e72ff] hover:underline">{t("goLogin")}</button></p>
+              <p className="mt-2 text-center text-[12px] text-[#7167de]">{t("registerGoogleHint")}</p>
+              <p className="mt-3 text-center text-xs text-[var(--muted)] font-medium">{t("haveAccount")} <button type="button" onClick={() => switchMode("form")} className="font-semibold text-[#7e72ff] hover:underline">{t("goLogin")}</button></p>
             </>
           ) : (
             <>
@@ -245,13 +245,13 @@ function LoginContent() {
                 <a href={googleHref} className={outlineButton}><GoogleIcon /> {t("google")}</a>
                 <button type="button" onClick={() => switchMode("register")} className={outlineButton}>📝 {t("register")}</button>
               </div>
-              <p className="mt-2 whitespace-pre-line text-center text-[10px] leading-4 text-[#7167de]">{t("googleHint")}</p>
+              <p className="mt-2 whitespace-pre-line text-center text-[12px] leading-4 text-[#7167de]">{t("googleHint")}</p>
             </>
           )}
           {demoButton}
-          <p className="mt-1.5 text-center text-[10px] text-[var(--muted)]">{t("demoHint")}</p>
+          <p className="mt-1.5 text-center text-[12px] text-[var(--muted)] font-medium">{t("demoHint")}</p>
           </>}
-          <p className="mt-3 text-center text-[10px] text-[var(--muted)]">{t("pricing")}</p>
+          <p className="mt-3 text-center text-[12px] text-[var(--muted)] font-medium">{t("pricing")}</p>
           <Link href={`/${locale}/login`} className="mt-2 block text-center text-xs font-semibold text-[var(--muted)] transition hover:text-[var(--foreground)]">{t("backHome")}</Link>
           <LegalLinks locale={locale} privacy={t("privacyLink")} terms={t("termsLink")} />
         </section>
@@ -270,7 +270,7 @@ function LoginContent() {
           </Link>
           <nav className="flex items-center gap-3 text-xs font-semibold">
             <LanguageSwitcher /><ThemeToggle />
-            <button className="hidden rounded-lg border border-[var(--border)] px-3 py-2 text-[var(--muted)] transition hover:border-[var(--primary-bright)] hover:text-[var(--foreground)] sm:block">{landing("shop")}</button>
+            <button className="hidden rounded-lg border border-[var(--border)] px-3 py-2 text-[var(--muted)] font-medium transition hover:border-[var(--primary-bright)] hover:text-[var(--foreground)] sm:block">{landing("shop")}</button>
             <button type="button" onClick={() => router.push(`/${locale}/login?mode=form`)} className="hidden rounded-lg border border-[var(--border)] px-3 py-2 text-[var(--foreground)] transition hover:border-[var(--primary-bright)] sm:block">{t("submit")}</button>
             <button type="button" onClick={() => router.push(`/${locale}/login?mode=register`)} className="rounded-lg bg-[var(--primary)] px-3.5 py-2 text-white transition hover:bg-[var(--primary-bright)]">{landing("freeSignup")}</button>
           </nav>
@@ -279,20 +279,20 @@ function LoginContent() {
 
       <section className="relative mx-auto flex max-w-[680px] flex-col items-center px-5 pb-8 pt-10 text-center md:pt-11">
         <div className="absolute left-1/2 top-0 -z-0 h-64 w-[min(70vw,38rem)] -translate-x-1/2 rounded-full bg-[rgba(92,76,221,0.08)] blur-3xl" />
-        <span className="landing-badge relative rounded-full border border-[rgba(126,114,255,0.4)] bg-[rgba(102,88,232,0.1)] px-4 py-1.5 text-[11px] font-semibold text-[#bdb8ff]">{landing("badge", { year: currentYear(locale) })}</span>
+        <span className="landing-badge relative rounded-full border border-[rgba(126,114,255,0.4)] bg-[rgba(102,88,232,0.1)] px-4 py-1.5 text-[13px] font-semibold text-[#bdb8ff]">{landing("badge", { year: currentYear(locale) })}</span>
         <h1 className="relative mt-5 max-w-[600px] text-3xl font-extrabold leading-[1.18] tracking-tight text-[var(--foreground)] md:text-[38px]">{landing("headlineBefore")} <span className="text-[#6557eb]">{landing("headlineAccent")}</span><br />{landing("headlineAfter")}</h1>
-        <p className="relative mt-4 max-w-[520px] whitespace-pre-line text-[11px] leading-5 text-[var(--muted)] md:text-xs">{landing("description")}</p>
-        <p className="relative mt-3 text-[11px] font-semibold text-[var(--warning)]">{landing("savedNotice")}</p>
+        <p className="relative mt-4 max-w-[520px] whitespace-pre-line text-[13px] leading-5 text-[var(--muted)] font-medium md:text-xs">{landing("description")}</p>
+        <p className="relative mt-3 text-[13px] font-semibold text-[var(--warning)]">{landing("savedNotice")}</p>
 
-        <div className="relative mt-4 flex flex-wrap justify-center gap-2 text-[10px] font-semibold">
+        <div className="relative mt-4 flex flex-wrap justify-center gap-2 text-[12px] font-semibold">
           <span className="rounded-md border border-[#394b42] bg-[#1d3b24] px-3 py-2 text-[#9be56b]">{landing("questions", { count: stats?.questionsPerSet ?? 150 })}</span>
           <span className="rounded-md border border-[#35485f] bg-[#1c385c] px-3 py-2 text-[#b1d6ff]">{landing("timer", { hours: formatHours(stats?.examMinutes) })}</span>
           <span className="rounded-md border border-[#513d70] bg-[#39215e] px-3 py-2 text-[#d6b8ff]">{landing("subjects", { count: stats?.subjectsPerSet ?? 6 })}</span>
           <span className="rounded-md border border-[#464082] bg-[#302b78] px-3 py-2 text-[#beb8ff]">{landing("instantResult")}</span>
         </div>
-        <span className="relative mt-2 rounded-md border border-[#277a57] bg-[#137447] px-4 py-2 text-[10px] font-bold text-[#c4ffde]">{landing("submitted", { count: formatCount(stats?.submittedAnswers) })}</span>
+        <span className="relative mt-2 rounded-md border border-[#277a57] bg-[#137447] px-4 py-2 text-[12px] font-bold text-[#c4ffde]">{landing("submitted", { count: formatCount(stats?.submittedAnswers) })}</span>
 
-        <div className="relative mt-3 flex w-full max-w-[546px] flex-wrap justify-center gap-2 text-[10px] font-bold">
+        <div className="relative mt-3 flex w-full max-w-[546px] flex-wrap justify-center gap-2 text-[12px] font-bold">
           <span className="rounded-lg bg-[#3c9632] px-4 py-2.5 text-white">👥 {formatCount(stats?.users)}&nbsp; {landing("usersStat")}</span>
           <span className="rounded-lg bg-[#367fc7] px-4 py-2.5 text-white">📝 {formatCount(stats?.examSets)}&nbsp; {landing("setsStat")}</span>
           <span className="rounded-lg bg-[#8047c9] px-4 py-2.5 text-white">📗 {formatCount(stats?.subjects)}&nbsp; {landing("subjectsStat")}</span>
@@ -301,9 +301,9 @@ function LoginContent() {
         </div>
 
         {/* วันสอบจริง: สายที่สอบวันเดียวกันรวมเป็นการ์ดเดียว (ระหว่างโหลดแสดงกลุ่มตามค่าเริ่มต้น ตัวเลขเป็น --) */}
-        <div className={`relative mt-6 grid w-full gap-2.5 ${countdownGroups.length >= 3 ? "max-w-[760px] sm:grid-cols-3" : countdownGroups.length === 2 ? "max-w-[546px] sm:grid-cols-2" : "max-w-[273px]"}`}>
+        <div className={`relative mt-6 grid w-full gap-2.5 ${countdownGroups.length >= 3 ? "max-w-[900px] sm:grid-cols-3" : countdownGroups.length === 2 ? "max-w-[660px] sm:grid-cols-2" : "max-w-[330px]"}`}>
           {countdownGroups.map((group) => (
-            <ExamCountdownCard key={group.tracks.join()} title={landing("administration")} track={`(${group.tracks.map((track) => landing(`tracks.${track}`)).join(" · ")})`} examAt={stats ? group.examAt : null} />
+            <ExamCountdownCard key={group.tracks.join()} tracks={group.tracks} examAt={stats ? group.examAt : null} />
           ))}
         </div>
 
@@ -313,7 +313,7 @@ function LoginContent() {
           <a href={googleLoginUrl(locale)} className="flex items-center gap-2 rounded-lg bg-white px-5 py-3 text-xs font-bold text-[#22232a] transition hover:bg-[#e8e8ef]"><GoogleIcon /> {landing("google")}</a>
           <button type="button" onClick={handleDemo} disabled={submitting} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-5 py-3 text-xs font-bold text-[var(--foreground)] transition hover:border-[var(--primary-bright)] disabled:opacity-60">{t("demoLogin")}</button>
         </div>
-        <p className="relative mt-3 text-[10px] text-[var(--muted)]">{landing("googleNotice")}</p>
+        <p className="relative mt-3 text-[12px] text-[var(--muted)] font-medium">{landing("googleNotice")}</p>
         <LegalLinks locale={locale} privacy={landing("privacyLink")} terms={landing("termsLink")} />
 
       </section>
@@ -325,7 +325,7 @@ function LoginContent() {
 /** ลิงก์นโยบายความเป็นส่วนตัวและเงื่อนไขการใช้งาน (Google ต้องใช้ตอน Publish แอป) */
 function LegalLinks({ locale, privacy, terms }: { locale: string; privacy: string; terms: string }) {
   return (
-    <p className="relative mt-3 flex justify-center gap-3 text-[10px] text-[var(--muted)]">
+    <p className="relative mt-3 flex justify-center gap-3 text-[12px] text-[var(--muted)] font-medium">
       <Link href={`/${locale}/privacy`} className="transition hover:text-[var(--foreground)] hover:underline">{privacy}</Link>
       <span aria-hidden>·</span>
       <Link href={`/${locale}/terms`} className="transition hover:text-[var(--foreground)] hover:underline">{terms}</Link>

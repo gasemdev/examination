@@ -18,7 +18,7 @@ export function LatestResultCard({ attempt }: { attempt: DashboardData["recentAt
   return (
     <div className="app-panel p-6">
       <div className="mb-5 flex items-start justify-between gap-3">
-        <div><h2 className="font-bold">{t("recentResults")}</h2><p className="mt-1 text-xs text-[var(--muted)]">{t("latestSummary")}</p></div>
+        <div><h2 className="font-bold">{t("recentResults")}</h2><p className="mt-1 text-xs text-[var(--muted)] font-medium">{t("latestSummary")}</p></div>
         <Link href={`/${locale}/history`} className="shrink-0 text-xs font-semibold text-[var(--primary-bright)]">{t("trendViewHistory")} →</Link>
       </div>
       {attempt ? (() => {
@@ -31,12 +31,12 @@ export function LatestResultCard({ attempt }: { attempt: DashboardData["recentAt
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold">{formatAttemptTitle(tCommon, { ...attempt, title: attempt.examTitle })}</p>
-                <p className="mt-1 text-xs text-[var(--muted)]">{dateText}</p>
-                <span className={`mt-2 inline-block rounded-md px-2 py-0.5 text-[11px] font-bold ${passed ? "bg-[rgba(143,227,77,0.16)] text-[var(--success)]" : "bg-[rgba(242,100,118,0.14)] text-[var(--danger)]"}`}>{passed ? `✓ ${t("trendPassed")}` : `✕ ${t("trendFailed")}`}</span>
+                <p className="mt-1 text-xs text-[var(--muted)] font-medium">{dateText}</p>
+                <span className={`mt-2 inline-block rounded-md px-2 py-0.5 text-[13px] font-bold ${passed ? "bg-[rgba(143,227,77,0.16)] text-[var(--success)]" : "bg-[rgba(242,100,118,0.14)] text-[var(--danger)]"}`}>{passed ? `✓ ${t("trendPassed")}` : `✕ ${t("trendFailed")}`}</span>
               </div>
               <div className="shrink-0 text-right">
-                <p className="text-2xl font-bold tabular-nums">{attempt.correctAnswers}<span className="text-sm font-normal text-[var(--muted)]">/{attempt.questionCount}</span></p>
-                <p className="text-xs text-[var(--muted)]">{t("scorePercent", { percent: Math.round(score) })}</p>
+                <p className="text-2xl font-bold tabular-nums">{attempt.correctAnswers}<span className="text-sm font-medium text-[var(--muted)]">/{attempt.questionCount}</span></p>
+                <p className="text-xs text-[var(--muted)] font-medium">{t("scorePercent", { percent: Math.round(score) })}</p>
               </div>
             </div>
             {/* แถบคะแนน พร้อมขีดเกณฑ์ผ่าน */}
@@ -44,11 +44,11 @@ export function LatestResultCard({ attempt }: { attempt: DashboardData["recentAt
               <div className={`h-full rounded-full ${passed ? "bg-[var(--success)]" : "bg-[var(--danger)]"}`} style={{ width: `${Math.min(score, 100)}%` }} />
               <div className="absolute -top-1 h-4 border-l-2 border-dashed border-[var(--warning)]" style={{ left: `${PASS_PERCENT}%` }} title={t("trendPassLine", { percent: PASS_PERCENT })} />
             </div>
-            <div className="relative mt-1.5 h-4 text-[10px] text-[var(--muted)]"><span className="absolute left-0">0%</span><span className="absolute -translate-x-1/2 whitespace-nowrap font-semibold text-[var(--warning)]" style={{ left: `${PASS_PERCENT}%` }}>{t("trendPassLine", { percent: PASS_PERCENT })}</span><span className="absolute right-0">100%</span></div>
+            <div className="relative mt-1.5 h-4 text-[12px] text-[var(--muted)] font-medium"><span className="absolute left-0">0%</span><span className="absolute -translate-x-1/2 whitespace-nowrap font-semibold text-[var(--warning)]" style={{ left: `${PASS_PERCENT}%` }}>{t("trendPassLine", { percent: PASS_PERCENT })}</span><span className="absolute right-0">100%</span></div>
             <p className="mt-3 text-right text-xs font-semibold text-[var(--primary-bright)]">{t("viewResult")} →</p>
           </Link>
         );
-      })() : <p className="rounded-xl bg-[var(--surface-raised)] p-5 text-sm text-[var(--muted)]">{t("noResults")}</p>}
+      })() : <p className="rounded-xl bg-[var(--surface-raised)] p-5 text-sm text-[var(--muted)] font-medium">{t("noResults")}</p>}
     </div>
   );
 }

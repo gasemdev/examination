@@ -47,3 +47,13 @@ export function formatExamDate(targetIso: string, locale: string) {
     timeZone: "Asia/Bangkok",
   });
 }
+
+/** วันสอบแบบย่อ เช่น “29 พ.ย. 2569” / “29 Nov 2026” */
+export function formatExamDateShort(targetIso: string, locale: string) {
+  return new Date(targetIso).toLocaleDateString(locale === "th" ? "th-TH" : "en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "Asia/Bangkok",
+  });
+}

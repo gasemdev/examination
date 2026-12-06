@@ -7,34 +7,28 @@ import type { MissionKey, RankKey } from "@/lib/gamification-config";
 import { pushLocationHash } from "@/modules/dashboard/hooks/useLocationHash";
 import { http } from "@/services/http";
 import { groupExamSchedule, type ExamSchedule, type ExamScheduleTrack } from "@/config/exam-schedule";
-import { formatExamDate, useCountdown } from "@/modules/dashboard/hooks/useCountdown";
+import { useCountdown } from "@/modules/dashboard/hooks/useCountdown";
+import { ExamDateHeading } from "@/components/ui/ExamCountdownCard";
 
-const TRACK_LABEL: Record<ExamScheduleTrack, "administrationSets" | "evidenceSets" | "operationsSets"> = {
-  ADMINISTRATION: "administrationSets",
-  FORENSIC: "evidenceSets",
-  OPERATIONS: "operationsSets",
-};
 
 const pad = (value: number | undefined) => (value === undefined ? "--" : String(value).padStart(2, "0"));
 
 /** การ์ดนับถอยหลังของสายกลุ่มหนึ่ง active = มีสายที่นักเรียนเลือกอยู่ (ขอบสีม่วง) */
 function CountdownCard({ examAt, tracks, active }: { examAt: string; tracks: ExamScheduleTrack[]; active: boolean }) {
   const t = useTranslations("dashboard");
-  const locale = useLocale();
   const countdown = useCountdown(examAt);
   const tile = "rounded-lg bg-[var(--tile-background)] py-2.5 text-center text-base font-bold tabular-nums";
   return (
     <div className={`app-panel flex min-h-[208px] flex-col justify-between gap-4 p-5 ${active ? "border-[var(--primary-bright)]!" : ""}`}>
       <div>
-        <p className="text-xs text-[var(--muted)]">{t("examCountdown")}</p>
-        <p className="mt-1 min-h-[2.6em] text-xs font-semibold leading-[1.3] text-[var(--primary-bright)]">{tracks.map((track) => t(TRACK_LABEL[track])).join(" / ")}</p>
-        <div className="mt-3 flex items-baseline gap-2"><strong className="text-4xl font-bold tracking-tight tabular-nums">{countdown ? countdown.days : "--"}</strong><span className="text-sm text-[var(--muted)]">{t("days")}</span></div>
-        <p className="mt-2 text-xs text-[var(--muted)]">{countdown?.passed ? t("examDayReached") : t("examDate", { date: formatExamDate(examAt, locale) })}</p>
+        <div className="min-h-[3.4em]"><ExamDateHeading tracks={tracks} examAt={examAt} /></div>
+        <div className="mt-3 flex items-baseline gap-2"><strong className="text-4xl font-bold tracking-tight tabular-nums">{countdown ? countdown.days : "--"}</strong><span className="text-sm text-[var(--muted)] font-medium">{t("days")}</span></div>
+        {countdown?.passed ? <p className="mt-2 text-xs text-[var(--muted)] font-medium">{t("examDayReached")}</p> : <p className="mt-1 text-xs text-[var(--muted)] font-medium">{t("examCountdown")}</p>}
       </div>
       <div className="grid grid-cols-3 gap-2">
-        <span className={tile}>{pad(countdown?.hours)}<small className="block text-[9px] font-normal text-[var(--muted)]">{t("hoursUnit")}</small></span>
-        <span className={tile}>{pad(countdown?.minutes)}<small className="block text-[9px] font-normal text-[var(--muted)]">{t("minutesUnit")}</small></span>
-        <span className={tile}>{pad(countdown?.seconds)}<small className="block text-[9px] font-normal text-[var(--muted)]">{t("secondsUnit")}</small></span>
+        <span className={tile}>{pad(countdown?.hours)}<small className="block text-[11px] font-medium text-[var(--muted)]">{t("hoursUnit")}</small></span>
+        <span className={tile}>{pad(countdown?.minutes)}<small className="block text-[11px] font-medium text-[var(--muted)]">{t("minutesUnit")}</small></span>
+        <span className={tile}>{pad(countdown?.seconds)}<small className="block text-[11px] font-medium text-[var(--muted)]">{t("secondsUnit")}</small></span>
       </div>
     </div>
   );
@@ -110,11 +104,11 @@ function RankEmblem({ data }: { data: MySummary | null }) {
     >
       <span className="relative grid size-14 place-items-center rounded-full bg-[linear-gradient(145deg,#ffe08a,#f2a93b_55%,#b86d12)] shadow-[0_8px_22px_rgba(242,169,59,0.35)] ring-2 ring-white/25 transition group-hover:scale-105 md:size-20">
         <span className="text-2xl leading-none md:text-4xl">🎖️</span>
-        <span className="absolute -bottom-2 rounded-full bg-[#25234c] px-2 py-0.5 text-[10px] font-bold text-[#ffe08a] ring-1 ring-[#f2a93b]/60">Lv.{data?.rank.level ?? "–"}</span>
+        <span className="absolute -bottom-2 rounded-full bg-[#25234c] px-2 py-0.5 text-[12px] font-bold text-[#ffe08a] ring-1 ring-[#f2a93b]/60">Lv.{data?.rank.level ?? "–"}</span>
       </span>
       <span className="mt-3 max-w-[7.5rem] truncate text-xs font-bold md:text-sm">{data ? rankName : "\u00a0"}</span>
-      <span className="text-[10px] text-[#cbc9dd] md:text-[11px]">{data ? ta("pointsUnit", { points }) : "\u00a0"}</span>
-      <span className="mt-1 hidden text-[10px] font-semibold text-[#bdb8ff] group-hover:underline md:block">{t("rankBadgeHint")} →</span>
+      <span className="text-[12px] text-[#cbc9dd] md:text-[13px]">{data ? ta("pointsUnit", { points }) : "\u00a0"}</span>
+      <span className="mt-1 hidden text-[12px] font-semibold text-[#bdb8ff] group-hover:underline md:block">{t("rankBadgeHint")} →</span>
     </button>
   );
 }

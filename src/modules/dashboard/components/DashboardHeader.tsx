@@ -98,7 +98,7 @@ export function DashboardHeader() {
     <header ref={headerRef} className="app-header sticky top-0 z-40">
       <div className="mx-auto flex w-full max-w-[1225px] items-center justify-between gap-3 px-5 py-4 md:px-8">
         <BrandMark href={home} onClick={goHome} />
-        <nav className="hidden items-center gap-7 whitespace-nowrap text-sm text-[var(--muted)] lg:flex">
+        <nav className="hidden items-center gap-7 whitespace-nowrap text-sm text-[var(--muted)] font-medium lg:flex">
           {links.map((link) => <Link key={link.href} href={link.href} onClick={linkClick(link.href)} aria-current={link.active ? "page" : undefined} className={link.active ? "text-white" : "transition-colors hover:text-[var(--foreground)]"}>{link.label}</Link>)}
         </nav>
         <div className="flex items-center gap-2 lg:gap-3">
@@ -112,7 +112,7 @@ export function DashboardHeader() {
             </button>
             {menuOpen ? <nav id="mobile-nav" className="absolute inset-x-0 top-full z-40 border-b border-[var(--border)] bg-[var(--surface-raised)] px-5 py-2 shadow-[0_16px_40px_rgba(0,0,0,0.45)]">
               <div className="flex items-center justify-end gap-3 border-b border-[var(--border)] px-3 pb-3 pt-2"><LanguageSwitcher /><ThemeToggle /></div>
-              {links.map((link) => <Link key={link.href} href={link.href} onClick={linkClick(link.href)} aria-current={link.active ? "page" : undefined} className={`block rounded-lg px-3 py-3 text-sm font-semibold ${link.active ? "bg-[rgba(102,88,232,0.18)] text-white" : "text-[var(--muted)] hover:bg-[var(--surface)] hover:text-[var(--foreground)]"}`}>{link.label}</Link>)}
+              {links.map((link) => <Link key={link.href} href={link.href} onClick={linkClick(link.href)} aria-current={link.active ? "page" : undefined} className={`block rounded-lg px-3 py-3 text-sm font-semibold ${link.active ? "bg-[rgba(102,88,232,0.18)] text-white" : "text-[var(--muted)] font-medium hover:bg-[var(--surface)] hover:text-[var(--foreground)]"}`}>{link.label}</Link>)}
             </nav> : null}
           </div>
         </div>

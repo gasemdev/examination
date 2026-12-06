@@ -41,13 +41,13 @@ export async function LegalPage({ locale, kind }: { locale: string; kind: LegalK
 
         <article className="app-panel mt-6 p-6 md:p-10">
           <h1 className="text-2xl font-bold text-[var(--foreground)] md:text-3xl">{t(kind === "privacy" ? "privacyTitle" : "termsTitle")}</h1>
-          <p className="mt-2 text-xs text-[var(--muted)]">{t("updated")}</p>
+          <p className="mt-2 text-xs text-[var(--muted)] font-medium">{t("updated")}</p>
           <p className="mt-6 text-sm leading-7 text-[var(--foreground)]">{t(kind === "privacy" ? "privacyIntro" : "termsIntro")}</p>
 
           {sections.map((section, index) => (
             <section key={section.heading} className="mt-8">
               <h2 className="text-base font-bold text-[var(--foreground)]">{index + 1}. {section.heading}</h2>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--muted)]">
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--muted)] font-medium">
                 {section.items.map((item) => <li key={item}>{item}</li>)}
               </ul>
             </section>
@@ -55,7 +55,7 @@ export async function LegalPage({ locale, kind }: { locale: string; kind: LegalK
 
           <section className="mt-8 border-t border-[var(--border)] pt-6">
             <h2 className="text-base font-bold text-[var(--foreground)]">{t("contactTitle")}</h2>
-            <p className="mt-3 text-sm leading-7 text-[var(--muted)]">
+            <p className="mt-3 text-sm leading-7 text-[var(--muted)] font-medium">
               {email ? t.rich("contactEmail", { email, link: (chunks) => <a href={`mailto:${email}`} className="text-[var(--primary-bright)] hover:underline">{chunks}</a> }) : t("contactFallback")}
             </p>
           </section>

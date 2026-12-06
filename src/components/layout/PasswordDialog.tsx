@@ -51,8 +51,8 @@ export function PasswordDialog({ onClose }: { onClose: () => void }) {
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
       <form onSubmit={handleSubmit} role="dialog" aria-modal="true" aria-label={title} className="app-panel w-full max-w-sm space-y-3 p-6 text-left text-[var(--foreground)]">
-        <div className="flex items-center justify-between"><h2 className="text-lg font-bold">{title}</h2><button type="button" onClick={onClose} aria-label="close" className="text-[var(--muted)] hover:text-[var(--foreground)]">✕</button></div>
-        {!hasPassword && <p className="text-xs leading-5 text-[var(--muted)]">{t("setPasswordHint")}</p>}
+        <div className="flex items-center justify-between"><h2 className="text-lg font-bold">{title}</h2><button type="button" onClick={onClose} aria-label="close" className="text-[var(--muted)] font-medium hover:text-[var(--foreground)]">✕</button></div>
+        {!hasPassword && <p className="text-xs leading-5 text-[var(--muted)] font-medium">{t("setPasswordHint")}</p>}
         {hasPassword && <label className="block text-xs font-semibold">{t("currentPassword")}<input required type="password" autoComplete="current-password" value={values.current} onChange={set("current")} className={field} /></label>}
         <label className="block text-xs font-semibold">{t("newPassword")}<input required type="password" autoComplete="new-password" value={values.next} onChange={set("next")} className={field} /></label>
         <label className="block text-xs font-semibold">{t("confirmNewPassword")}<input required type="password" autoComplete="new-password" value={values.confirm} onChange={set("confirm")} className={field} /></label>

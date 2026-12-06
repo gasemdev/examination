@@ -46,9 +46,9 @@ export function DashboardPerformance({ accuracy, subjects }: { accuracy: number;
             {/* ป้ายวงระดับ 50% / 100% บนแกนแรก */}
             {[50, 100].map((ring) => { const [x, y] = point(0, ring).split(",").map(Number); return <text key={ring} x={x + 4} y={y} dominantBaseline="middle" fontSize={8} fill="var(--muted)">{ring}%</text>; })}
           </svg>
-          <p className="mt-1 text-center text-xs text-[var(--muted)]">{t("overallAverage")} <strong className="text-base text-[var(--foreground)]">{accuracy}%</strong></p>
+          <p className="mt-1 text-center text-xs text-[var(--muted)] font-medium">{t("overallAverage")} <strong className="text-base text-[var(--foreground)]">{accuracy}%</strong></p>
         </div>
-        <div className="space-y-4">{strongestSubjects.map((subject) => <div key={subject.id}><div className="mb-1.5 flex justify-between text-xs"><span>{subject.name}</span><span className="text-[var(--muted)]">{subject.accuracy}%</span></div><div className="h-2 overflow-hidden rounded-full bg-[var(--tile-background)]"><div className={`h-full rounded-full ${subject.accuracy >= 75 ? "bg-[var(--success)]" : "bg-[var(--warning)]"}`} style={{ width: `${subject.accuracy}%` }} /></div></div>)}</div>
+        <div className="space-y-4">{strongestSubjects.map((subject) => <div key={subject.id}><div className="mb-1.5 flex justify-between text-xs"><span>{subject.name}</span><span className="text-[var(--muted)] font-medium">{subject.accuracy}%</span></div><div className="h-2 overflow-hidden rounded-full bg-[var(--tile-background)]"><div className={`h-full rounded-full ${subject.accuracy >= 75 ? "bg-[var(--success)]" : "bg-[var(--warning)]"}`} style={{ width: `${subject.accuracy}%` }} /></div></div>)}</div>
       </div>
     </section>
   );

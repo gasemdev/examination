@@ -40,7 +40,7 @@ export function AdminScreen() {
       <main className="mx-auto w-full max-w-[1225px] space-y-6 px-5 py-8 md:px-8 md:py-12">
         <div>
           <h1 className="text-2xl font-bold md:text-3xl">🛠️ {t("title")}</h1>
-          <p className="mt-2 text-sm text-[var(--muted)]">{t("description")}</p>
+          <p className="mt-2 text-sm text-[var(--muted)] font-medium">{t("description")}</p>
         </div>
         {/* แถบแท็บติดใต้ header ตอนเลื่อนหน้า เปลี่ยนแท็บได้โดยไม่ต้องเลื่อนกลับขึ้นไป */}
         <nav className="sticky-tabs sticky top-(--app-header-h,72px) z-30 flex gap-2 overflow-x-auto border-b border-[var(--border)]" role="tablist">
@@ -51,7 +51,7 @@ export function AdminScreen() {
               role="tab"
               aria-selected={tab === item}
               onClick={() => openTab(item)}
-              className={`-mb-px whitespace-nowrap border-b-2 px-4 py-3 text-sm font-semibold transition ${tab === item ? "border-[var(--primary-bright)] text-[var(--foreground)]" : "border-transparent text-[var(--muted)] hover:text-[var(--foreground)]"}`}
+              className={`-mb-px whitespace-nowrap border-b-2 px-4 py-3 text-sm font-semibold transition ${tab === item ? "border-[var(--primary-bright)] text-[var(--foreground)]" : "border-transparent text-[var(--muted)] font-medium hover:text-[var(--foreground)]"}`}
             >
               {t(`tab.${item}`)}
             </button>
@@ -112,9 +112,9 @@ function AdminOverview() {
       <section className="grid grid-cols-2 gap-4 md:grid-cols-5">
         {metrics.map((metric) => (
           <div key={metric.label} className="app-panel p-5">
-            <p className="text-xs text-[var(--muted)]">{metric.label}</p>
+            <p className="text-xs text-[var(--muted)] font-medium">{metric.label}</p>
             <p className="mt-2 text-3xl font-bold">{metric.value}</p>
-            <p className="mt-1 text-xs text-[var(--muted)]">{metric.note}</p>
+            <p className="mt-1 text-xs text-[var(--muted)] font-medium">{metric.note}</p>
           </div>
         ))}
       </section>
@@ -131,7 +131,7 @@ function AdminOverview() {
             <ul className="mt-4 space-y-3">
               {data.subjectAccuracy.map((subject) => (
                 <li key={subject.name}>
-                  <div className="flex justify-between text-sm"><span className="truncate">{subject.name}</span><span className="font-semibold">{subject.accuracy}% <span className="text-xs font-normal text-[var(--muted)]">({subject.answered})</span></span></div>
+                  <div className="flex justify-between text-sm"><span className="truncate">{subject.name}</span><span className="font-semibold">{subject.accuracy}% <span className="text-xs font-medium text-[var(--muted)]">({subject.answered})</span></span></div>
                   <div className="mt-1 h-2 rounded-full bg-[var(--surface-soft)]"><div className={`h-full rounded-full ${subject.accuracy >= data.passPercent ? "bg-[var(--success)]" : "bg-[var(--danger)]"}`} style={{ width: `${subject.accuracy}%` }} /></div>
                 </li>
               ))}
@@ -148,7 +148,7 @@ function AdminOverview() {
             <ul className="mt-4 divide-y divide-[var(--border)]">
               {data.hardestQuestions.map((item) => (
                 <li key={item.id} className="flex items-start justify-between gap-4 py-3 text-sm">
-                  <div className="min-w-0"><p className="line-clamp-2">#{item.id} {item.question}</p><p className="mt-1 text-xs text-[var(--muted)]">{item.subject}</p></div>
+                  <div className="min-w-0"><p className="line-clamp-2">#{item.id} {item.question}</p><p className="mt-1 text-xs text-[var(--muted)] font-medium">{item.subject}</p></div>
                   <span className="whitespace-nowrap font-semibold text-[var(--danger)]">{t("stats.wrongRate", { percent: Math.round((item.wrong / item.answered) * 100), count: item.answered })}</span>
                 </li>
               ))}
@@ -162,7 +162,7 @@ function AdminOverview() {
             <ul className="mt-4 divide-y divide-[var(--border)]">
               {data.recentAttempts.map((attempt) => (
                 <li key={attempt.id} className="flex items-center justify-between gap-4 py-3 text-sm">
-                  <div className="min-w-0"><p className="truncate font-semibold">{attempt.user}</p><p className="truncate text-xs text-[var(--muted)]">{formatAttemptTitle(tCommon, attempt)} · {formatDate(attempt.completedAt, locale)}</p></div>
+                  <div className="min-w-0"><p className="truncate font-semibold">{attempt.user}</p><p className="truncate text-xs text-[var(--muted)] font-medium">{formatAttemptTitle(tCommon, attempt)} · {formatDate(attempt.completedAt, locale)}</p></div>
                   <div className="flex items-center gap-2"><Chip tone={attempt.mode === "EXAM" ? "primary" : "warning"}>{t(`mode.${attempt.mode}`)}</Chip><span className={`font-bold ${attempt.score >= data.passPercent ? "text-[var(--success)]" : "text-[var(--danger)]"}`}>{Math.round(attempt.score)}%</span></div>
                 </li>
               ))}
@@ -180,13 +180,13 @@ function StudentRanking({ title, students, passPercent, startRank }: { title: st
   return (
     <section className="app-panel p-6">
       <h2 className="font-bold">{title}</h2>
-      <p className="mt-1 text-xs text-[var(--muted)]">{t("stats.rankingNote")}</p>
+      <p className="mt-1 text-xs text-[var(--muted)] font-medium">{t("stats.rankingNote")}</p>
       {students.length === 0 ? <TableState>{t("stats.noData")}</TableState> : (
         <ol className="mt-4 divide-y divide-[var(--border)]">
           {students.map((student, index) => (
             <li key={student.id} className="flex items-center gap-3 py-3 text-sm">
               {startRank !== null ? <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[var(--surface-soft)] text-xs font-bold">{startRank + index}</span> : null}
-              <div className="min-w-0 flex-1"><p className="truncate font-semibold">{student.name}</p><p className="text-xs text-[var(--muted)]">{t("stats.rankingAttempts", { count: student.attempts })}</p></div>
+              <div className="min-w-0 flex-1"><p className="truncate font-semibold">{student.name}</p><p className="text-xs text-[var(--muted)] font-medium">{t("stats.rankingAttempts", { count: student.attempts })}</p></div>
               <span className={`font-bold ${student.averageScore >= passPercent ? "text-[var(--success)]" : "text-[var(--danger)]"}`}>{student.averageScore}%</span>
             </li>
           ))}

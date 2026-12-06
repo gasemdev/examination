@@ -48,7 +48,7 @@ export function AdminCatalog() {
       <section className="space-y-4">
         <div className="flex flex-wrap items-center gap-3">
           <h2 className="text-lg font-bold">{t("exams.title")}</h2>
-          {exams.data ? <span className="text-sm text-[var(--muted)]">{t("exams.total", { count: exams.data.total })}</span> : null}
+          {exams.data ? <span className="text-sm text-[var(--muted)] font-medium">{t("exams.total", { count: exams.data.total })}</span> : null}
           <button type="button" className={primaryButton} onClick={() => setEditingExam("new")}>+ {t("exams.add")}</button>
         </div>
         <div ref={examListRef} className="app-panel scroll-mt-4 overflow-hidden">
@@ -58,7 +58,7 @@ export function AdminCatalog() {
                 <li key={exam.id} className="flex flex-col gap-3 px-5 py-4 md:flex-row md:items-center">
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold">{exam.title}</p>
-                    <p className="mt-1 text-xs text-[var(--muted)]">
+                    <p className="mt-1 text-xs text-[var(--muted)] font-medium">
                       {t("exams.meta", { questions: exam.questionCount, attempts: exam.attemptCount })} · {exam.duration ? t("exams.minutes", { count: exam.duration }) : tDashboard("untimed")}
                     </p>
                     <div className="mt-2 flex flex-wrap gap-1.5">
@@ -81,7 +81,7 @@ export function AdminCatalog() {
       <section className="space-y-4">
         <div className="flex flex-wrap items-center gap-3">
           <h2 className="text-lg font-bold">{t("subjects.title")}</h2>
-          {subjects.data ? <span className="text-sm text-[var(--muted)]">{t("subjects.total", { count: subjects.data.total })}</span> : null}
+          {subjects.data ? <span className="text-sm text-[var(--muted)] font-medium">{t("subjects.total", { count: subjects.data.total })}</span> : null}
           <button type="button" className={primaryButton} onClick={() => setEditingSubject("new")}>+ {t("subjects.add")}</button>
         </div>
         <div ref={subjectListRef} className="app-panel scroll-mt-4 overflow-hidden">
@@ -91,7 +91,7 @@ export function AdminCatalog() {
                 <li key={subject.id} className="flex items-center gap-3 px-5 py-4">
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold">{subject.name}</p>
-                    <p className="mt-1 text-xs text-[var(--muted)]">{t("subjects.meta", { questions: subject.questionCount, exams: subject.examCount })}{subject.description ? ` · ${subject.description}` : ""}</p>
+                    <p className="mt-1 text-xs text-[var(--muted)] font-medium">{t("subjects.meta", { questions: subject.questionCount, exams: subject.examCount })}{subject.description ? ` · ${subject.description}` : ""}</p>
                   </div>
                   <button type="button" className={ghostButton} onClick={() => setEditingSubject(subject)}>{t("edit")}</button>
                   <button type="button" className={dangerButton} onClick={() => void remove(`subjects/${subject.id}`, subject.name, reloadSubjects)}>{t("delete")}</button>
@@ -147,7 +147,7 @@ function ExamEditor({ exam, subjects, onClose, onSaved }: { exam: Exam | "new"; 
             <label key={track.value} className="flex items-center gap-2 text-sm"><input type="checkbox" checked={values.tracks.includes(track.value)} onChange={(event) => set("tracks", toggle(values.tracks, track.value, event.target.checked))} />{tDashboard(track.key)}</label>
           ))}
         </div>
-        <p className="text-xs text-[var(--muted)]">{t("exams.tracksHint")}</p>
+        <p className="text-xs text-[var(--muted)] font-medium">{t("exams.tracksHint")}</p>
       </div>
       <div className="space-y-2">
         <p className="text-xs font-semibold text-[var(--muted)]">{t("exams.subjects")}</p>
@@ -156,7 +156,7 @@ function ExamEditor({ exam, subjects, onClose, onSaved }: { exam: Exam | "new"; 
             <label key={subject.id} className="flex items-center gap-2 text-sm"><input type="checkbox" checked={values.subjectIds.includes(subject.id)} onChange={(event) => set("subjectIds", toggle(values.subjectIds, subject.id, event.target.checked))} /><span className="truncate">{subject.name}</span></label>
           ))}
         </div>
-        <p className="text-xs text-[var(--muted)]">{t("exams.questionsHint")}</p>
+        <p className="text-xs text-[var(--muted)] font-medium">{t("exams.questionsHint")}</p>
       </div>
     </AdminModal>
   );

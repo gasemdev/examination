@@ -53,20 +53,20 @@ export function ActivityBoard() {
   return (
     <section className="space-y-4">
       <button type="button" onClick={() => pushLocationHash("")} className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-semibold text-[var(--muted)] transition hover:border-[var(--primary-bright)] hover:text-[var(--foreground)]">← {t("back")}</button>
-      <div><h2 className="text-2xl font-bold">{t("title")}</h2><p className="mt-1 text-sm text-[var(--muted)]">{t("description")}</p></div>
+      <div><h2 className="text-2xl font-bold">{t("title")}</h2><p className="mt-1 text-sm text-[var(--muted)] font-medium">{t("description")}</p></div>
 
       <div className="grid gap-4 md:grid-cols-[1.4fr_1fr]">
         <div className="app-panel flex items-center gap-5 p-6">
           <div className="grid size-20 shrink-0 place-items-center rounded-2xl bg-[linear-gradient(135deg,var(--primary),#f2a93b)] text-center text-white shadow-lg">
             <span className="text-3xl leading-none">🎖️</span>
-            <span className="text-[10px] font-bold">Lv.{me.rank.level}</span>
+            <span className="text-[12px] font-bold">Lv.{me.rank.level}</span>
           </div>
           <div className="min-w-0 flex-1">
             <p className="text-xs font-semibold text-[var(--muted)]">{t("myRank")}</p>
             <p className="mt-0.5 text-xl font-bold">{t(`ranks.${me.rank.key}`)}</p>
-            <p className="mt-1 text-xs text-[var(--muted)]">{t("totalPoints", { points: me.totalPoints.toLocaleString() })}</p>
+            <p className="mt-1 text-xs text-[var(--muted)] font-medium">{t("totalPoints", { points: me.totalPoints.toLocaleString() })}</p>
             <div className="mt-3 h-2 overflow-hidden rounded-full bg-[var(--surface-soft)]"><div className="h-full rounded-full bg-[var(--warning)]" style={{ width: `${rankProgress}%` }} /></div>
-            <p className="mt-1.5 text-[11px] text-[var(--muted)]">{me.rank.nextKey && me.rank.nextPoints !== null ? t("nextRank", { points: (me.rank.nextPoints - me.totalPoints).toLocaleString(), rank: t(`ranks.${me.rank.nextKey}`) }) : t("maxRank")}</p>
+            <p className="mt-1.5 text-[13px] text-[var(--muted)] font-medium">{me.rank.nextKey && me.rank.nextPoints !== null ? t("nextRank", { points: (me.rank.nextPoints - me.totalPoints).toLocaleString(), rank: t(`ranks.${me.rank.nextKey}`) }) : t("maxRank")}</p>
           </div>
         </div>
         {/* แต้มสัปดาห์นี้ ติดอันดับในตารางค่อยแสดงถ้วยและอันดับ */}
@@ -78,13 +78,13 @@ export function ActivityBoard() {
 
       <div className="grid gap-4 lg:grid-cols-[1.2fr_1fr]">
         <div className="app-panel p-6">
-          <div className="mb-4 flex items-baseline justify-between gap-3"><h3 className="font-bold">🏆 {t("leaderboard")}</h3><span className="text-xs text-[var(--muted)]">{t("week", { start: dateFormat(data.weekStart), end: dateFormat(data.weekEnd) })}</span></div>
-          {data.leaderboard.length === 0 ? <p className="py-6 text-center text-sm text-[var(--muted)]">{t("empty")}</p> : (
+          <div className="mb-4 flex items-baseline justify-between gap-3"><h3 className="font-bold">🏆 {t("leaderboard")}</h3><span className="text-xs text-[var(--muted)] font-medium">{t("week", { start: dateFormat(data.weekStart), end: dateFormat(data.weekEnd) })}</span></div>
+          {data.leaderboard.length === 0 ? <p className="py-6 text-center text-sm text-[var(--muted)] font-medium">{t("empty")}</p> : (
             <ol className="space-y-2">
               {data.leaderboard.map((row, index) => (
                 <li key={index} className={`flex items-center gap-3 rounded-xl border px-4 py-3 ${row.isMe ? "border-[var(--primary-bright)] bg-[rgba(102,88,232,0.14)]" : "border-[var(--border)]"}`}>
-                  <span className="w-8 shrink-0 text-center text-lg font-bold">{MEDALS[row.position - 1] ?? <span className="text-sm text-[var(--muted)]">#{row.position}</span>}</span>
-                  <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{row.name}{row.isMe ? <span className="ml-2 rounded-md bg-[var(--primary)] px-1.5 py-0.5 text-[10px] text-white">{t("you")}</span> : null}</p><p className="text-[11px] text-[var(--muted)]">🎖️ {t(`ranks.${row.rank}`)}</p></div>
+                  <span className="w-8 shrink-0 text-center text-lg font-bold">{MEDALS[row.position - 1] ?? <span className="text-sm text-[var(--muted)] font-medium">#{row.position}</span>}</span>
+                  <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{row.name}{row.isMe ? <span className="ml-2 rounded-md bg-[var(--primary)] px-1.5 py-0.5 text-[12px] text-white">{t("you")}</span> : null}</p><p className="text-[13px] text-[var(--muted)] font-medium">🎖️ {t(`ranks.${row.rank}`)}</p></div>
                   <span className="shrink-0 text-sm font-bold tabular-nums text-[var(--warning)]">{t("pointsUnit", { points: row.points.toLocaleString() })}</span>
                 </li>
               ))}
@@ -99,10 +99,10 @@ export function ActivityBoard() {
               {me.missions.map((mission) => (
                 <li key={mission.key} className={`rounded-xl border p-3 ${mission.done ? "border-[var(--success)] bg-[rgba(143,227,77,0.08)]" : "border-[var(--border)]"}`}>
                   <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0"><p className="text-sm font-semibold">{t(`missionIcons.${mission.key}`)} {t(`missionNames.${mission.key}`)}</p><p className="mt-0.5 text-[11px] text-[var(--muted)]">{t(`missionDescriptions.${mission.key}`, { target: mission.target, min: data.rules.minQuestions, rounds: mission.minRounds ?? 1 })}</p></div>
+                    <div className="min-w-0"><p className="text-sm font-semibold">{t(`missionIcons.${mission.key}`)} {t(`missionNames.${mission.key}`)}</p><p className="mt-0.5 text-[13px] text-[var(--muted)] font-medium">{t(`missionDescriptions.${mission.key}`, { target: mission.target, min: data.rules.minQuestions, rounds: mission.minRounds ?? 1 })}</p></div>
                     <span className={`shrink-0 text-xs font-bold ${mission.done ? "text-[var(--success)]" : "text-[var(--warning)]"}`}>{mission.done ? t("missionDone") : t("missionBonus", { bonus: mission.bonus })}</span>
                   </div>
-                  <div className="mt-2 flex items-center gap-2"><div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--surface-soft)]"><div className={`h-full rounded-full ${mission.done ? "bg-[var(--success)]" : "bg-[var(--primary-bright)]"}`} style={{ width: `${missionPercent(mission)}%` }} /></div><span className="text-[10px] tabular-nums text-[var(--muted)]">{mission.minRounds !== undefined ? t("missionAverage", { average: mission.average ?? 0, rounds: mission.rounds ?? 0, minRounds: mission.minRounds }) : `${mission.progress}/${mission.target}`}</span></div>
+                  <div className="mt-2 flex items-center gap-2"><div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--surface-soft)]"><div className={`h-full rounded-full ${mission.done ? "bg-[var(--success)]" : "bg-[var(--primary-bright)]"}`} style={{ width: `${missionPercent(mission)}%` }} /></div><span className="text-[12px] tabular-nums text-[var(--muted)] font-medium">{mission.minRounds !== undefined ? t("missionAverage", { average: mission.average ?? 0, rounds: mission.rounds ?? 0, minRounds: mission.minRounds }) : `${mission.progress}/${mission.target}`}</span></div>
                 </li>
               ))}
             </ul>
@@ -113,15 +113,15 @@ export function ActivityBoard() {
               {me.badges.map((badge) => (
                 <div key={badge.key} title={badge.count ? t(`missionNames.${badge.key}`) : `${t(`missionNames.${badge.key}`)} · ${t("badgeLocked")}`} className={`flex flex-col items-center rounded-xl border border-[var(--border)] p-2 text-center ${badge.count ? "" : "opacity-35 grayscale"}`}>
                   <span className="text-2xl">{t(`missionIcons.${badge.key}`)}</span>
-                  <span className="mt-1 line-clamp-2 text-[9px] leading-tight text-[var(--muted)]">{t(`missionNames.${badge.key}`)}</span>
-                  <span className="mt-0.5 text-[10px] font-bold">{badge.count ? t("badgeCount", { count: badge.count }) : "—"}</span>
+                  <span className="mt-1 line-clamp-2 text-[11px] leading-tight text-[var(--muted)] font-medium">{t(`missionNames.${badge.key}`)}</span>
+                  <span className="mt-0.5 text-[12px] font-bold">{badge.count ? t("badgeCount", { count: badge.count }) : "—"}</span>
                 </div>
               ))}
             </div>
           </div>
         </div>
       </div>
-      <p className="text-[11px] leading-5 text-[var(--muted)]">💡 {t("howPoints", { min: data.rules.minQuestions, pass: data.rules.passPercent, passBonus: data.rules.passBonus, excellent: data.rules.excellentPercent, excellentBonus: data.rules.excellentBonus })}</p>
+      <p className="text-[13px] leading-5 text-[var(--muted)] font-medium">💡 {t("howPoints", { min: data.rules.minQuestions, pass: data.rules.passPercent, passBonus: data.rules.passBonus, excellent: data.rules.excellentPercent, excellentBonus: data.rules.excellentBonus })}</p>
     </section>
   );
 }

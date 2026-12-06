@@ -26,23 +26,23 @@ export function Pagination({ page, pageCount, onChange }: { page: number; pageCo
 
   return (
     <nav aria-label={t("pagination")} className="flex flex-wrap items-center gap-1.5">
-      <button type="button" aria-label={t("previousPage")} className={`${buttonClass} border-[var(--border)] text-[var(--muted)] hover:border-[var(--primary-bright)] hover:text-[var(--foreground)]`} disabled={page <= 1} onClick={() => onChange(page - 1)}>
+      <button type="button" aria-label={t("previousPage")} className={`${buttonClass} border-[var(--border)] text-[var(--muted)] font-medium hover:border-[var(--primary-bright)] hover:text-[var(--foreground)]`} disabled={page <= 1} onClick={() => onChange(page - 1)}>
         <LeftOutlined />
       </button>
       {pageItems(page, pageCount).map((item, index) => item === "gap" ? (
-        <span key={`gap-${index}`} className="px-1 text-[var(--muted)]">…</span>
+        <span key={`gap-${index}`} className="px-1 text-[var(--muted)] font-medium">…</span>
       ) : (
         <button
           key={item}
           type="button"
           aria-current={item === page ? "page" : undefined}
           onClick={() => onChange(item)}
-          className={`${buttonClass} ${item === page ? "border-transparent bg-[var(--primary)] text-white" : "border-[var(--border)] text-[var(--muted)] hover:border-[var(--primary-bright)] hover:text-[var(--foreground)]"}`}
+          className={`${buttonClass} ${item === page ? "border-transparent bg-[var(--primary)] text-white" : "border-[var(--border)] text-[var(--muted)] font-medium hover:border-[var(--primary-bright)] hover:text-[var(--foreground)]"}`}
         >
           {item}
         </button>
       ))}
-      <button type="button" aria-label={t("nextPage")} className={`${buttonClass} border-[var(--border)] text-[var(--muted)] hover:border-[var(--primary-bright)] hover:text-[var(--foreground)]`} disabled={page >= pageCount} onClick={() => onChange(page + 1)}>
+      <button type="button" aria-label={t("nextPage")} className={`${buttonClass} border-[var(--border)] text-[var(--muted)] font-medium hover:border-[var(--primary-bright)] hover:text-[var(--foreground)]`} disabled={page >= pageCount} onClick={() => onChange(page + 1)}>
         <RightOutlined />
       </button>
     </nav>
@@ -60,7 +60,7 @@ export function ListPagination({ data, onChange, summary }: { data: PageInfo; on
   if (data.total === 0) return null;
   const range = { from: (data.page - 1) * data.pageSize + 1, to: Math.min(data.page * data.pageSize, data.total), total: data.total };
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-[var(--muted)]">
+    <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-[var(--muted)] font-medium">
       <span>{summary ? summary(range) : t("range", range)}</span>
       <Pagination page={data.page} pageCount={Math.max(1, Math.ceil(data.total / data.pageSize))} onChange={onChange} />
     </div>

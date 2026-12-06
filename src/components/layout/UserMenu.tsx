@@ -49,9 +49,9 @@ export function UserMenu() {
       <div className="hidden text-right sm:block">
         <p className="text-xs font-semibold text-white">{localizedName(user, locale) ?? user.email}</p>
         {/* บัญชีทดลองที่ยังไม่ขอสมัครมีแค่อีเมลชั่วคราว (.invalid) ไม่ต้องแสดง */}
-        {user.demoExpiresAt && !user.demoUpgradePending ? null : <p className="text-[10px] text-[var(--muted)]">{user.email}</p>}
+        {user.demoExpiresAt && !user.demoUpgradePending ? null : <p className="text-[12px] text-[var(--muted)] font-medium">{user.email}</p>}
         {/* บัญชีทดลองไม่มีเมนูรหัสผ่าน แต่บัญชีทดลองชั่วคราวสมัครเป็นนักเรียนจริงได้ */}
-        {user.isDemo ? <p className="text-[10px] font-semibold text-[var(--warning)]">{t("demoAccount")}{user.demoExpiresAt ? <> · <button type="button" onClick={() => setUpgradeOpen(true)} className="text-[var(--primary-bright)] hover:underline">{tUpgrade("cta")}</button></> : null}</p> : <button type="button" onClick={() => setPasswordOpen(true)} className="text-[10px] font-semibold text-[var(--primary-bright)] hover:underline">{user.hasPassword === false ? t("setPassword") : t("changePassword")}</button>}
+        {user.isDemo ? <p className="text-[12px] font-semibold text-[var(--warning)]">{t("demoAccount")}{user.demoExpiresAt ? <> · <button type="button" onClick={() => setUpgradeOpen(true)} className="text-[var(--primary-bright)] hover:underline">{tUpgrade("cta")}</button></> : null}</p> : <button type="button" onClick={() => setPasswordOpen(true)} className="text-[12px] font-semibold text-[var(--primary-bright)] hover:underline">{user.hasPassword === false ? t("setPassword") : t("changePassword")}</button>}
       </div>
       {/* จอเล็กซ่อนชื่อ/อีเมล จึงมีปุ่มไอคอนสำหรับเปิดหน้าต่างรหัสผ่านแทน */}
       {!user.isDemo && <button type="button" onClick={() => setPasswordOpen(true)} aria-label={user.hasPassword === false ? t("setPassword") : t("changePassword")} title={user.hasPassword === false ? t("setPassword") : t("changePassword")} className="grid size-9 place-items-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-white sm:hidden"><KeyOutlined /></button>}

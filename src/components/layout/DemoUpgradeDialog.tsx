@@ -67,10 +67,10 @@ export function DemoUpgradeDialog({ onClose }: { onClose: () => void }) {
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
       <form onSubmit={handleSubmit} role="dialog" aria-modal="true" aria-label={t("title")} className="app-panel max-h-[90vh] w-full max-w-sm space-y-3 overflow-y-auto p-6 text-left text-[var(--foreground)]">
-        <div className="flex items-center justify-between"><h2 className="text-lg font-bold">{t("title")}</h2><button type="button" onClick={onClose} aria-label={t("cancel")} className="text-[var(--muted)] hover:text-[var(--foreground)]">✕</button></div>
-        {user?.demoExpiresAt ? <p className="text-xs leading-5 text-[var(--muted)]">{t("hint", { date: formatDemoDate(user.demoExpiresAt, locale) })}</p> : null}
+        <div className="flex items-center justify-between"><h2 className="text-lg font-bold">{t("title")}</h2><button type="button" onClick={onClose} aria-label={t("cancel")} className="text-[var(--muted)] font-medium hover:text-[var(--foreground)]">✕</button></div>
+        {user?.demoExpiresAt ? <p className="text-xs leading-5 text-[var(--muted)] font-medium">{t("hint", { date: formatDemoDate(user.demoExpiresAt, locale) })}</p> : null}
         <a href={googleUrl} className="flex w-full items-center justify-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm font-semibold transition hover:border-[var(--primary-bright)]"><GoogleIcon />{t("google")}</a>
-        <p className="text-center text-[10px] text-[var(--muted)]">— {t("or")} —</p>
+        <p className="text-center text-[12px] text-[var(--muted)] font-medium">— {t("or")} —</p>
         <label className="block text-xs font-semibold">{t("name")}<input required maxLength={100} autoComplete="name" value={values.name} onChange={set("name")} className={field} /></label>
         <label className="block text-xs font-semibold">{t("nameEn")}<input maxLength={100} value={values.nameEn} onChange={set("nameEn")} className={field} /></label>
         <label className="block text-xs font-semibold">{t("email")}<input required type="email" autoComplete="email" value={values.email} onChange={set("email")} className={field} /></label>

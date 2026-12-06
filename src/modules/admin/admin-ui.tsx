@@ -54,7 +54,7 @@ export function Field({ label, children, className = "" }: { label: string; chil
 
 export function Chip({ children, tone = "muted" }: { children: ReactNode; tone?: "muted" | "primary" | "success" | "warning" | "danger" }) {
   const tones = {
-    muted: "bg-[var(--surface-soft)] text-[var(--muted)]",
+    muted: "bg-[var(--surface-soft)] text-[var(--muted)] font-medium",
     primary: "bg-[rgba(102,88,232,0.18)] text-[var(--primary-bright)]",
     success: "bg-[rgba(143,227,77,0.14)] text-[var(--success)]",
     warning: "bg-[rgba(245,170,58,0.14)] text-[var(--warning)]",
@@ -81,7 +81,7 @@ export function AdminModal({ title, onClose, children, footer, wide = false }: {
       <div ref={dialogRef} data-admin-modal role="dialog" aria-modal="true" aria-label={title} className={`app-panel flex max-h-[90vh] w-full flex-col ${wide ? "max-w-4xl" : "max-w-2xl"}`}>
         <div className="flex items-center justify-between border-b border-[var(--border)] px-6 py-4">
           <h2 className="text-lg font-bold">{title}</h2>
-          <button type="button" onClick={onClose} aria-label="close" className="text-[var(--muted)] hover:text-[var(--foreground)]">✕</button>
+          <button type="button" onClick={onClose} aria-label="close" className="text-[var(--muted)] font-medium hover:text-[var(--foreground)]">✕</button>
         </div>
         <div className="space-y-4 overflow-y-auto px-6 py-5">{children}</div>
         <div className="flex items-center justify-end gap-3 border-t border-[var(--border)] px-6 py-4">{footer}</div>
@@ -92,7 +92,7 @@ export function AdminModal({ title, onClose, children, footer, wide = false }: {
 
 /** สถานะโหลด / error / ว่าง ของตาราง */
 export function TableState({ children, error = false }: { children: ReactNode; error?: boolean }) {
-  return <p className={`p-8 text-center text-sm ${error ? "text-[var(--danger)]" : "text-[var(--muted)]"}`}>{children}</p>;
+  return <p className={`p-8 text-center text-sm ${error ? "text-[var(--danger)]" : "text-[var(--muted)] font-medium"}`}>{children}</p>;
 }
 
 /**
@@ -166,7 +166,7 @@ export function DailyBars({ days }: { days: { date: string; count: number }[] })
         <div key={day.date} className="flex h-full flex-1 flex-col items-center justify-end gap-2">
           <span className="text-xs font-semibold">{day.count}</span>
           <div className="w-full rounded-t-md bg-[var(--primary)]" style={{ height: `${(day.count / max) * 100}%`, minHeight: 2 }} />
-          <span className="text-[11px] text-[var(--muted)]">{new Date(`${day.date}T12:00:00+07:00`).toLocaleDateString(locale === "th" ? "th-TH" : "en-GB", { weekday: "short", timeZone: "Asia/Bangkok" })}</span>
+          <span className="text-[13px] text-[var(--muted)] font-medium">{new Date(`${day.date}T12:00:00+07:00`).toLocaleDateString(locale === "th" ? "th-TH" : "en-GB", { weekday: "short", timeZone: "Asia/Bangkok" })}</span>
         </div>
       ))}
     </div>

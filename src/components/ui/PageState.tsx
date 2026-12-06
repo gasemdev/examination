@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 
 export function PageLoadingState({ children }: { children: ReactNode }) {
-  return <div className="app-shell grid min-h-screen place-items-center p-6 text-sm text-[var(--muted)]">{children}</div>;
+  return <div className="app-shell grid min-h-screen place-items-center p-6 text-sm text-[var(--muted)] font-medium">{children}</div>;
 }
 
 export function PageErrorState({ children }: { children: ReactNode }) {

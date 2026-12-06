@@ -89,7 +89,7 @@ export function AdminUsers({ role }: { role: Role }) {
       <div className="flex flex-wrap items-center gap-3">
         <input className={`${inputClass} max-w-xs`} placeholder={t("users.search")} value={search} onChange={(event) => setSearch(event.target.value)} />
         {isAdminList ? null : (
-          <label className="flex items-center gap-2 text-sm text-[var(--muted)]">
+          <label className="flex items-center gap-2 text-sm text-[var(--muted)] font-medium">
             <input type="checkbox" checked={pendingOnly} onChange={(event) => setPendingOnly(event.target.checked)} className="size-4 accent-[var(--primary)]" />
             {t("users.pendingOnly")}{pendingCount > 0 ? <Chip tone="warning">{pendingCount}</Chip> : null}
           </label>
@@ -97,7 +97,7 @@ export function AdminUsers({ role }: { role: Role }) {
         <button type="button" className={`${primaryButton} ml-auto`} onClick={() => setEditing("new")}>+ {t(`${text}.add`)}</button>
       </div>
 
-      {data ? <p className="text-sm text-[var(--muted)]">{t("users.total", { count: data.total })}</p> : null}
+      {data ? <p className="text-sm text-[var(--muted)] font-medium">{t("users.total", { count: data.total })}</p> : null}
       <div ref={listRef} className="app-panel scroll-mt-4 overflow-hidden">
         <div className={`hidden gap-4 border-b border-[var(--border)] px-6 py-4 text-xs font-semibold text-[var(--muted)] lg:grid ${columns}`}>
           <span>{t("users.name")}</span>
@@ -109,8 +109,8 @@ export function AdminUsers({ role }: { role: Role }) {
             {rows.map((user) => (
               <li key={user.id} className={`grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5 px-4 py-2.5 text-sm lg:px-6 ${columns}`}>
                 <div className="min-w-0">
-                  <p className="truncate font-semibold">{isAdminList ? localizedName(user, locale) ?? "—" : <button type="button" className="truncate text-left hover:text-[var(--primary-bright)] hover:underline" onClick={() => setViewing(user.id)}>{localizedName(user, locale) ?? "—"}</button>}{user.id === currentUserId ? <span className="ml-2 text-xs font-normal text-[var(--muted)]">({t("users.you")})</span> : null}</p>
-                  <p className="truncate text-xs text-[var(--muted)]">{user.email}{user.username ? ` · @${user.username}` : ""}</p>
+                  <p className="truncate font-semibold">{isAdminList ? localizedName(user, locale) ?? "—" : <button type="button" className="truncate text-left hover:text-[var(--primary-bright)] hover:underline" onClick={() => setViewing(user.id)}>{localizedName(user, locale) ?? "—"}</button>}{user.id === currentUserId ? <span className="ml-2 text-xs font-medium text-[var(--muted)]">({t("users.you")})</span> : null}</p>
+                  <p className="truncate text-xs text-[var(--muted)] font-medium">{user.email}{user.username ? ` · @${user.username}` : ""}</p>
                   {isAdminList ? null : (
                     <div className="mt-0.5 flex flex-wrap gap-1">
                       {user.pending ? <Chip tone="warning">{t("users.pending")}</Chip> : null}
@@ -123,10 +123,10 @@ export function AdminUsers({ role }: { role: Role }) {
                     </div>
                   )}
                 </div>
-                {isAdminList ? <span className="hidden text-xs text-[var(--muted)] lg:block">{formatDate(user.createdAt, locale)}</span> : <>
+                {isAdminList ? <span className="hidden text-xs text-[var(--muted)] font-medium lg:block">{formatDate(user.createdAt, locale)}</span> : <>
                   <span className="hidden text-right lg:block">{user.attemptCount}</span>
                   <span className="hidden text-right lg:block">{user.averageScore === null ? "—" : `${user.averageScore}%`}</span>
-                  <span className="hidden text-xs text-[var(--muted)] lg:block">{formatDate(user.lastActiveAt, locale)}</span>
+                  <span className="hidden text-xs text-[var(--muted)] font-medium lg:block">{formatDate(user.lastActiveAt, locale)}</span>
                 </>}
                 <div className="col-span-2 flex justify-end gap-1.5 sm:col-span-1">
                   {user.rejected ? <>
@@ -205,7 +205,7 @@ function UserEditor({ user, role, onClose, onSaved }: { user: User | "new"; role
         <Field label={t("users.email")}><input type="email" className={inputClass} value={values.email} onChange={(event) => set("email", event.target.value)} /></Field>
         <Field label={isNew ? t("users.password") : t("users.newPassword")}><input type="password" autoComplete="new-password" className={inputClass} value={values.password} onChange={(event) => set("password", event.target.value)} /></Field>
       </div>
-      <p className="text-xs text-[var(--muted)]">{isNew ? t("users.passwordHint") : t("users.resetHint")}</p>
+      <p className="text-xs text-[var(--muted)] font-medium">{isNew ? t("users.passwordHint") : t("users.resetHint")}</p>
       {isStudent ? (
         <div className="space-y-2 rounded-xl border border-[var(--border)] p-4">
           {/* สายที่นักเรียนเห็นได้: นักเรียนเลือกเอง 1 สายตอนสมัคร แอดมินเพิ่ม/เปลี่ยนได้ (ไม่ติ๊กเลย = ทุกสาย) */}
@@ -218,7 +218,7 @@ function UserEditor({ user, role, onClose, onSaved }: { user: User | "new"; role
               </label>
             ))}
           </div>
-          <p className="text-xs text-[var(--muted)]">{values.examTracks.length === 0 ? t("users.trackAllHint") : t("users.examTracksHint")}</p>
+          <p className="text-xs text-[var(--muted)] font-medium">{values.examTracks.length === 0 ? t("users.trackAllHint") : t("users.examTracksHint")}</p>
         </div>
       ) : null}
       {isStudent ? (
@@ -227,9 +227,9 @@ function UserEditor({ user, role, onClose, onSaved }: { user: User | "new"; role
             <input type="checkbox" checked={values.examAccessRestricted} onChange={(event) => set("examAccessRestricted", event.target.checked)} className="size-4 accent-[var(--primary)]" />
             {t("users.restrictSets")}
           </label>
-          <p className="text-xs text-[var(--muted)]">{values.examAccessRestricted ? t("users.restrictHint") : t("users.allSetsHint")}</p>
+          <p className="text-xs text-[var(--muted)] font-medium">{values.examAccessRestricted ? t("users.restrictHint") : t("users.allSetsHint")}</p>
           {values.examAccessRestricted ? (
-            !exams ? <p className="text-xs text-[var(--muted)]">{t("loading")}</p> : (
+            !exams ? <p className="text-xs text-[var(--muted)] font-medium">{t("loading")}</p> : (
               <div className="grid gap-2">
                 {[...exams].sort((a, b) => a.id - b.id).map((exam) => (
                   <label key={exam.id} className="flex items-center gap-2 rounded-lg border border-[var(--border)] px-3 py-2 text-sm">

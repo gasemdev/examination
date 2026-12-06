@@ -139,7 +139,7 @@ export function DatePicker({ value, onChange, withTime = false, min, max, placeh
   const firstWeekday = new Date(cursor.year, cursor.month, 1).getDay();
   const daysInMonth = new Date(cursor.year, cursor.month + 1, 0).getDate();
   const today = todayKey();
-  const navButton = "grid size-8 place-items-center rounded-full text-[var(--muted)] transition hover:bg-[var(--surface-soft)] hover:text-[var(--foreground)]";
+  const navButton = "grid size-8 place-items-center rounded-full text-[var(--muted)] font-medium transition hover:bg-[var(--surface-soft)] hover:text-[var(--foreground)]";
   const timeSelect = "rounded-lg border border-[var(--border)] bg-[var(--input-background)] px-2 py-1.5 text-sm tabular-nums text-[var(--foreground)] outline-none focus:border-[var(--primary-bright)]";
 
   return (
@@ -155,8 +155,8 @@ export function DatePicker({ value, onChange, withTime = false, min, max, placeh
         onClick={() => (open ? setOpen(false) : openPanel())}
         className={`flex w-full items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--input-background)] px-3 py-2 text-left text-sm outline-none transition focus:border-[var(--primary-bright)] disabled:opacity-60 ${open ? "border-[var(--primary-bright)]" : ""} ${className}`}
       >
-        <span className={`truncate tabular-nums ${selected ? "text-[var(--foreground)]" : "text-[var(--muted)]"}`}>{display || " "}</span>
-        <CalendarOutlined className="shrink-0 text-[var(--muted)]" />
+        <span className={`truncate tabular-nums ${selected ? "text-[var(--foreground)]" : "text-[var(--muted)] font-medium"}`}>{display || " "}</span>
+        <CalendarOutlined className="shrink-0 text-[var(--muted)] font-medium" />
       </button>
 
       {open && typeof document !== "undefined" ? createPortal(
@@ -193,7 +193,7 @@ export function DatePicker({ value, onChange, withTime = false, min, max, placeh
             </div>
           ) : (
             <div className="grid grid-cols-7 gap-y-1 text-center">
-              {WEEKDAYS[locale].map((name) => <span key={name} className="pb-2 text-xs text-[var(--muted)]">{name}</span>)}
+              {WEEKDAYS[locale].map((name) => <span key={name} className="pb-2 text-xs text-[var(--muted)] font-medium">{name}</span>)}
               {Array.from({ length: firstWeekday }, (_, index) => <span key={`blank-${index}`} />)}
               {Array.from({ length: daysInMonth }, (_, index) => {
                 const day = index + 1;
@@ -212,7 +212,7 @@ export function DatePicker({ value, onChange, withTime = false, min, max, placeh
                       isSelected
                         ? "bg-[var(--primary)] font-semibold text-white"
                         : off
-                          ? "cursor-not-allowed text-[var(--muted)] opacity-50"
+                          ? "cursor-not-allowed text-[var(--muted)] font-medium opacity-50"
                           : `hover:bg-[var(--surface-soft)] ${key === today ? "border border-[var(--muted)]" : ""}`
                     }`}
                   >
@@ -225,7 +225,7 @@ export function DatePicker({ value, onChange, withTime = false, min, max, placeh
 
           {withTime ? (
             <div className="mt-3 flex items-center justify-between gap-2 border-t border-[var(--border)] pt-3 text-sm">
-              <span className="text-[var(--muted)]">{locale === "th" ? "เวลา" : "Time"}</span>
+              <span className="text-[var(--muted)] font-medium">{locale === "th" ? "เวลา" : "Time"}</span>
               <div className="flex items-center gap-1.5">
                 <select aria-label={locale === "th" ? "ชั่วโมง" : "Hour"} className={timeSelect} value={selected?.hour ?? 9} onChange={(event) => setTime("hour", Number(event.target.value))}>
                   {Array.from({ length: 24 }, (_, hour) => <option key={hour} value={hour}>{pad(hour)}</option>)}

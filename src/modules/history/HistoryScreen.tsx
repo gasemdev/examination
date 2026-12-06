@@ -93,13 +93,13 @@ export function HistoryScreen() {
         <div>
           <button type="button" onClick={goBack} className="mb-4 inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] px-3 py-2 text-xs font-semibold text-[var(--muted)] transition hover:border-[var(--primary-bright)] hover:text-[var(--foreground)]">← {t("back")}</button>
           <h1 className="text-2xl font-bold md:text-3xl">📋 {t("title")}</h1>
-          <p className="mt-2 text-sm text-[var(--muted)]">{t("description")}</p>
+          <p className="mt-2 text-sm text-[var(--muted)] font-medium">{t("description")}</p>
         </div>
 
         {items === null ? (
-          <p className="app-panel p-6 text-center text-sm text-[var(--muted)]">{error ? t("loadError") : t("loading")}</p>
+          <p className="app-panel p-6 text-center text-sm text-[var(--muted)] font-medium">{error ? t("loadError") : t("loading")}</p>
         ) : items.length === 0 ? (
-          <div className="app-panel p-8 text-center"><p className="text-sm text-[var(--muted)]">{t("empty")}</p><Link href={`/${locale}#exams`} className="mt-4 inline-block rounded-xl bg-[var(--primary)] px-5 py-2.5 text-sm font-bold text-white">{t("goToExams")}</Link></div>
+          <div className="app-panel p-8 text-center"><p className="text-sm text-[var(--muted)] font-medium">{t("empty")}</p><Link href={`/${locale}#exams`} className="mt-4 inline-block rounded-xl bg-[var(--primary)] px-5 py-2.5 text-sm font-bold text-white">{t("goToExams")}</Link></div>
         ) : (
           <>
           <section ref={listRef} className="app-panel scroll-mt-4 overflow-hidden">
@@ -114,12 +114,12 @@ export function HistoryScreen() {
                 return (
                   <li key={item.id} className="border-b border-[var(--border)] last:border-b-0">
                     <Link href={`/${locale}/exam/${item.id}/result`} className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 px-5 py-4 text-sm transition hover:bg-[var(--surface-raised)] md:grid-cols-[110px_1fr_120px_150px_90px_80px] md:items-center md:gap-4 md:px-6">
-                      <span className="order-3 text-xs text-[var(--muted)] md:order-none md:text-sm">{formatDay(item.completedAt)}</span>
+                      <span className="order-3 text-xs text-[var(--muted)] font-medium md:order-none md:text-sm">{formatDay(item.completedAt)}</span>
                       <span className="order-1 min-w-0 truncate font-semibold md:order-none">{formatAttemptTitle(tCommon, item)}{item.submitReason === "AWAY" || item.submitReason === "TIME_UP" ? <span className="ml-2 text-xs font-normal text-[var(--warning)]" title={item.submitReason === "AWAY" ? t("autoAway") : t("autoTimeUp")}>{item.submitReason === "AWAY" ? "🚪" : "⏰"}</span> : null}</span>
                       <span className="order-4 md:order-none"><span className={`rounded-md px-2 py-1 text-xs font-semibold ${mode.className}`}>{mode.text}</span></span>
                       <span className="order-2 text-right font-bold md:order-none">{item.correctAnswers}/{item.totalQuestions} <span className="font-semibold text-[var(--muted)]">({percent}%)</span></span>
                       <span className={`order-5 flex items-center gap-2 text-xs md:order-none md:text-sm ${item.passed ? "text-[var(--success)]" : "text-[var(--danger)]"}`}><span className={`size-2 rounded-full ${item.passed ? "bg-[var(--success)]" : "bg-[var(--danger)]"}`} />{item.passed ? t("passed") : t("failed")}</span>
-                      <span className="order-6 text-right text-xs text-[var(--muted)] md:order-none md:text-sm">{formatDuration(item.durationSeconds)}</span>
+                      <span className="order-6 text-right text-xs text-[var(--muted)] font-medium md:order-none md:text-sm">{formatDuration(item.durationSeconds)}</span>
                     </Link>
                   </li>
                 );

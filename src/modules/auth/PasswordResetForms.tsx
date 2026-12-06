@@ -50,7 +50,7 @@ export function ForgotPasswordForm({ onBack }: { onBack: () => void }) {
         <p role="status" className="mt-3 rounded-lg border border-[rgba(143,227,77,0.35)] bg-[rgba(143,227,77,0.1)] px-4 py-3 text-sm text-[var(--success)]">{t("resetLinkSent")}</p>
       ) : (
         <form onSubmit={handleSubmit} className="mt-3 space-y-3">
-          <p className="text-xs leading-5 text-[var(--muted)]">{t("forgotDescription")}</p>
+          <p className="text-xs leading-5 text-[var(--muted)] font-medium">{t("forgotDescription")}</p>
           <label className="block text-xs font-semibold">{t("email")}<input required type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} className={fieldClass} placeholder={t("emailPlaceholder")} /></label>
           <ErrorBox>{error}</ErrorBox>
           <button disabled={sending} className={submitClass}>{sending ? t("sendingResetLink") : t("sendResetLink")}</button>
@@ -100,7 +100,7 @@ export function ResetPasswordForm({ token, onDone, onPending, onRequestNew, onBa
     <div className="mt-4">
       <h2 className="text-center text-sm font-bold">{t("resetTitle")}</h2>
       {status === null ? (
-        <p className="mt-3 text-center text-xs text-[var(--muted)]">{t("checkingLink")}</p>
+        <p className="mt-3 text-center text-xs text-[var(--muted)] font-medium">{t("checkingLink")}</p>
       ) : !status.valid ? (
         <div className="mt-3 space-y-3">
           <ErrorBox>{t("resetInvalid")}</ErrorBox>
@@ -108,7 +108,7 @@ export function ResetPasswordForm({ token, onDone, onPending, onRequestNew, onBa
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="mt-3 space-y-3">
-          {status.email && <p className="text-center text-xs text-[var(--muted)]">{t("resetFor", { email: status.email })}</p>}
+          {status.email && <p className="text-center text-xs text-[var(--muted)] font-medium">{t("resetFor", { email: status.email })}</p>}
           <label className="block text-xs font-semibold">{t("newPassword")}<input required type="password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} className={fieldClass} placeholder={t("newPasswordPlaceholder")} /></label>
           <label className="block text-xs font-semibold">{t("confirmPassword")}<input required type="password" autoComplete="new-password" value={confirm} onChange={(event) => setConfirm(event.target.value)} className={fieldClass} placeholder={t("confirmPasswordPlaceholder")} /></label>
           <ErrorBox>{error}</ErrorBox>

@@ -73,11 +73,11 @@ function WeeklyGoalSetting() {
     <section className="app-panel flex flex-col gap-4 p-6 md:flex-row md:items-center">
       <div className="min-w-0 flex-1">
         <h2 className="font-bold">{t("goalTitle")}</h2>
-        <p className="mt-1 text-xs text-[var(--muted)]">{t("goalHint")}</p>
+        <p className="mt-1 text-xs text-[var(--muted)] font-medium">{t("goalHint")}</p>
       </div>
       <div className="flex items-center gap-3">
         <div className="w-24 shrink-0"><input type="number" min={1} max={100} aria-label={t("goalField")} className={`${inputClass} text-center`} value={value} disabled={!data} onChange={(event) => setGoal(event.target.value)} /></div>
-        <span className="whitespace-nowrap text-sm text-[var(--muted)]">{t("goalUnit")}</span>
+        <span className="whitespace-nowrap text-sm text-[var(--muted)] font-medium">{t("goalUnit")}</span>
         <button type="button" className={primaryButton} disabled={!data || saving || goal === null} onClick={() => void save()}>{saving ? tAdmin("saving") : tAdmin("save")}</button>
       </div>
     </section>
@@ -128,7 +128,7 @@ function ExamScheduleSetting() {
       <div className="flex flex-col gap-3 md:flex-row md:items-start">
         <div className="min-w-0 flex-1">
           <h2 className="font-bold">{t("scheduleTitle")}</h2>
-          <p className="mt-1 text-xs text-[var(--muted)]">{t("scheduleHint")}</p>
+          <p className="mt-1 text-xs text-[var(--muted)] font-medium">{t("scheduleHint")}</p>
         </div>
         <button type="button" className={`${primaryButton} self-start`} disabled={!data || saving || !changed} onClick={() => void save()}>{saving ? tAdmin("saving") : tAdmin("save")}</button>
       </div>
@@ -190,7 +190,7 @@ export function AttemptList({ userId }: { userId?: number }) {
       </div>
       {filtered ? <button type="button" className={ghostButton} onClick={() => setFilters(emptyFilters)}>{t("activity.clear")}</button> : null}
 
-      {data ? <p className="text-sm text-[var(--muted)]">{t("activity.total", { count: data.total })}</p> : null}
+      {data ? <p className="text-sm text-[var(--muted)] font-medium">{t("activity.total", { count: data.total })}</p> : null}
       <div ref={listRef} className="app-panel scroll-mt-4 overflow-hidden">
         {!data ? <TableState error={!!error}>{error ?? t("loading")}</TableState> : data.items.length === 0 ? <TableState>{t("activity.empty")}</TableState> : (
           <ul className="divide-y divide-[var(--border)]">
@@ -198,14 +198,14 @@ export function AttemptList({ userId }: { userId?: number }) {
               <li key={attempt.id} className="flex flex-col gap-3 px-5 py-4 md:flex-row md:items-center">
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold">{userId ? formatAttemptTitle(tCommon, attempt) : attempt.user.name}</p>
-                  {userId ? null : <p className="truncate text-xs text-[var(--muted)]">{formatAttemptTitle(tCommon, attempt)}</p>}
+                  {userId ? null : <p className="truncate text-xs text-[var(--muted)] font-medium">{formatAttemptTitle(tCommon, attempt)}</p>}
                   <div className="mt-2 flex flex-wrap items-center gap-1.5">
                     <Chip tone={attempt.mode === "EXAM" ? "primary" : "warning"}>{t(`mode.${attempt.mode}`)}</Chip>
                     {attempt.completedAt ? <Chip tone="success">{t("activity.completed")}</Chip> : <Chip>{t("activity.inProgress")}</Chip>}
                     {attempt.submitReason && attempt.submitReason !== "MANUAL" ? <Chip tone="danger">{t(`activity.reason.${attempt.submitReason}`)}</Chip> : null}
-                    <span className="text-xs text-[var(--muted)]">{t("activity.progress", { answered: attempt.answered, total: attempt.questionCount, correct: attempt.correct })}</span>
+                    <span className="text-xs text-[var(--muted)] font-medium">{t("activity.progress", { answered: attempt.answered, total: attempt.questionCount, correct: attempt.correct })}</span>
                   </div>
-                  <p className="mt-1 text-xs text-[var(--muted)]">
+                  <p className="mt-1 text-xs text-[var(--muted)] font-medium">
                     {t("activity.started", { date: formatDateTime(attempt.startedAt, locale) })}
                     {attempt.completedAt ? ` · ${t("activity.submitted", { date: formatDateTime(attempt.completedAt, locale) })}` : ""}
                   </p>
@@ -259,20 +259,20 @@ function AttemptDetail({ id, onClose }: { id: number; onClose: () => void }) {
           <div className="flex flex-col gap-3 md:flex-row md:items-start">
             <div className="min-w-0 flex-1">
               <p className="font-bold">{data.user.name}</p>
-              <p className="text-sm text-[var(--muted)]">{formatAttemptTitle(tCommon, data.exam)}</p>
+              <p className="text-sm text-[var(--muted)] font-medium">{formatAttemptTitle(tCommon, data.exam)}</p>
               <div className="mt-2 flex flex-wrap items-center gap-1.5">
                 <Chip tone={data.result.mode === "EXAM" ? "primary" : "warning"}>{t(`mode.${data.result.mode}`)}</Chip>
                 {data.result.completedAt ? <Chip tone="success">{t("activity.completed")}</Chip> : <Chip>{t("activity.inProgress")}</Chip>}
                 {data.result.submitReason ? <Chip tone={data.result.submitReason === "MANUAL" ? "muted" : "danger"}>{t(`activity.reason.${data.result.submitReason}`)}</Chip> : null}
               </div>
-              <p className="mt-2 text-xs text-[var(--muted)]">
+              <p className="mt-2 text-xs text-[var(--muted)] font-medium">
                 {t("activity.started", { date: formatDateTime(data.result.startedAt, locale) })}
                 {data.result.completedAt ? ` · ${t("activity.submitted", { date: formatDateTime(data.result.completedAt, locale) })}` : ""}
               </p>
             </div>
             <div className="text-right">
               {data.result.score !== null ? <p className={`text-3xl font-bold ${data.result.score >= data.passPercent ? "text-[var(--success)]" : "text-[var(--danger)]"}`}>{Math.round(data.result.score)}%</p> : null}
-              <p className="text-xs text-[var(--muted)]">{t("activity.progress", { answered: data.result.answeredQuestions, total: data.result.totalQuestions, correct: data.result.correctAnswers })}</p>
+              <p className="text-xs text-[var(--muted)] font-medium">{t("activity.progress", { answered: data.result.answeredQuestions, total: data.result.totalQuestions, correct: data.result.correctAnswers })}</p>
             </div>
           </div>
 
@@ -294,13 +294,13 @@ function AttemptDetail({ id, onClose }: { id: number; onClose: () => void }) {
                   <p><span className="font-semibold">{t("activity.questionNo", { number: answer.number })}</span> {answer.question}</p>
                   <span className={`shrink-0 font-bold ${answer.isCorrect ? "text-[var(--success)]" : "text-[var(--danger)]"}`}>{answer.isCorrect === null ? "—" : answer.isCorrect ? "✓" : "✕"}</span>
                 </div>
-                <p className="mt-1 text-xs text-[var(--muted)]">{answer.subject}</p>
+                <p className="mt-1 text-xs text-[var(--muted)] font-medium">{answer.subject}</p>
                 <div className="mt-2 space-y-1">
-                  <p className={answer.isCorrect ? "text-[var(--success)]" : answer.selectedChoice ? "text-[var(--danger)]" : "text-[var(--muted)]"}>
+                  <p className={answer.isCorrect ? "text-[var(--success)]" : answer.selectedChoice ? "text-[var(--danger)]" : "text-[var(--muted)] font-medium"}>
                     {t("activity.answer")}: {answer.selectedChoice?.text ?? t("activity.notAnswered")}
                   </p>
                   {answer.isCorrect ? null : <p className="text-[var(--success)]">{t("activity.correctAnswer")}: {answer.correctChoice?.text ?? "—"}</p>}
-                  {answer.explanation ? <p className="text-xs text-[var(--muted)]">{t("activity.explanation")}: {answer.explanation}</p> : null}
+                  {answer.explanation ? <p className="text-xs text-[var(--muted)] font-medium">{t("activity.explanation")}: {answer.explanation}</p> : null}
                 </div>
               </li>
             ))}
@@ -346,11 +346,11 @@ export function StudentActivity({ userId, onClose }: { userId: number; onClose: 
     <AdminModal wide title={data ? t("activity.studentTitle", { name }) : t("loading")} onClose={onClose} footer={<button type="button" className={ghostButton} onClick={onClose}>{t("close")}</button>}>
       {!data ? <TableState error={!!error}>{error ?? t("loading")}</TableState> : (
         <>
-          <p className="text-sm text-[var(--muted)]">{data.user.email}{data.user.username ? ` · @${data.user.username}` : ""}</p>
+          <p className="text-sm text-[var(--muted)] font-medium">{data.user.email}{data.user.username ? ` · @${data.user.username}` : ""}</p>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
             {tiles.map((tile) => (
               <div key={tile.label} className="rounded-xl border border-[var(--border)] p-3">
-                <p className="text-xs text-[var(--muted)]">{tile.label}</p>
+                <p className="text-xs text-[var(--muted)] font-medium">{tile.label}</p>
                 <p className={`mt-1 font-bold ${tile.small ? "text-sm" : "text-2xl"}`}>{tile.value}</p>
               </div>
             ))}
@@ -362,9 +362,9 @@ export function StudentActivity({ userId, onClose }: { userId: number; onClose: 
             </div>
             <div className="rounded-xl border border-[var(--border)] p-4">
               <p className="text-sm font-semibold">{t("activity.weekly")}</p>
-              <p className="mt-4 text-3xl font-bold">{data.completedThisWeek}<span className="text-base font-normal text-[var(--muted)]"> / {data.weeklyGoal}</span></p>
+              <p className="mt-4 text-3xl font-bold">{data.completedThisWeek}<span className="text-base font-medium text-[var(--muted)]"> / {data.weeklyGoal}</span></p>
               <div className="mt-3 h-2 rounded-full bg-[var(--surface-soft)]"><div className="h-full rounded-full bg-[var(--success)]" style={{ width: `${data.weeklyProgress}%` }} /></div>
-              <p className="mt-2 text-xs text-[var(--muted)]">{t("activity.weeklyCount", { done: data.completedThisWeek, goal: data.weeklyGoal })}</p>
+              <p className="mt-2 text-xs text-[var(--muted)] font-medium">{t("activity.weeklyCount", { done: data.completedThisWeek, goal: data.weeklyGoal })}</p>
             </div>
           </div>
           <div className="space-y-3">

@@ -9,7 +9,7 @@
   --surface-raised: #1d1e26;
   --surface-soft: #23242e;
   --border: #2b2c37;
-  --muted: #9899a8;
+  --muted: #a9abb9;
   --primary: #6658e8;
   --primary-bright: #7e72ff;
   --success: #8fe34d;
@@ -50,7 +50,7 @@
   --surface-raised: #eef0f5;
   --surface-soft: #e3e6ee;
   --border: #d5d8e2;
-  --muted: #646979;
+  --muted: #565b6b;
   --primary: #5146d9;
   --primary-bright: #6559ee;
   --success: #438d24;
@@ -128,10 +128,11 @@ input[type="submit"] {
   cursor: pointer;
 }
 
-[class*="text-[9px]"],
-[class*="text-[10px]"],
-[class*="text-[11px]"] {
-  font-size: 0.8125rem !important;
+/* ตัวหนังสือเล็กทั้งระบบไม่ต่ำกว่า 14px เพื่อให้อ่านง่าย */
+[class*="text-[11px]"],
+[class*="text-[12px]"],
+[class*="text-[13px]"] {
+  font-size: 0.875rem !important;
 }
 
 button:disabled,

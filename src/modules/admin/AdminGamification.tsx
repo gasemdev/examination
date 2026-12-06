@@ -58,7 +58,7 @@ export function GamificationSettings({ onSaved }: { onSaved?: () => void }) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <h2 className="font-bold">⚙️ {t("gameTitle")}</h2>
-          <p className="mt-1 text-xs text-[var(--muted)]">{t("gameHint")}</p>
+          <p className="mt-1 text-xs text-[var(--muted)] font-medium">{t("gameHint")}</p>
         </div>
         <div className="flex items-center gap-2">
           {draft ? <span className="text-xs text-[var(--warning)]">{t("gameDirty")}</span> : null}
@@ -68,7 +68,7 @@ export function GamificationSettings({ onSaved }: { onSaved?: () => void }) {
         </div>
       </div>
 
-      {!config ? <p className="text-sm text-[var(--muted)]">{tAdmin("loading")}</p> : (
+      {!config ? <p className="text-sm text-[var(--muted)] font-medium">{tAdmin("loading")}</p> : (
         <div className="grid gap-6 xl:grid-cols-[1fr_1.3fr_1fr]">
           <div>
             <h3 className="mb-3 text-sm font-bold">🎯 {t("roundTitle")}</h3>
@@ -79,14 +79,14 @@ export function GamificationSettings({ onSaved }: { onSaved?: () => void }) {
                   <input type="number" min={0} className={`${inputClass} ${numberInput}`} value={show(config[field])} onChange={(event) => edit((current) => ({ ...current, [field]: toNumber(event.target.value) }))} />
                 </label>
               ))}
-              <p className="text-[11px] text-[var(--muted)]">💡 {t("roundNote")}</p>
+              <p className="text-[13px] text-[var(--muted)] font-medium">💡 {t("roundNote")}</p>
             </div>
           </div>
 
           <div>
             <h3 className="mb-3 text-sm font-bold">🏅 {t("missionTitle")}</h3>
             <div className="space-y-2">
-              <div className="grid grid-cols-[2rem_1fr_4rem_6rem_5rem] gap-2 text-[11px] font-semibold text-[var(--muted)]">
+              <div className="grid grid-cols-[2rem_1fr_4rem_6rem_5rem] gap-2 text-[13px] font-semibold text-[var(--muted)]">
                 <span>{t("missionEnabled")}</span><span /><span className="text-center" title={t("missionRoundsHint")}>{t("missionRounds")}</span><span className="text-center">{t("missionTarget")}</span><span className="text-center">{t("missionBonus")}</span>
               </div>
               {MISSION_KEYS.map((key) => {
@@ -97,16 +97,16 @@ export function GamificationSettings({ onSaved }: { onSaved?: () => void }) {
                     <span className="min-w-0 truncate">{ta(`missionIcons.${key}`)} {ta(`missionNames.${key}`)}</span>
                     {PERCENT_MISSIONS.includes(key) ? (
                       <input type="number" min={1} aria-label={`${t("missionRounds")} ${ta(`missionNames.${key}`)}`} title={t("missionRoundsHint")} className={`${inputClass} ${numberInput}`} value={show(mission.rounds ?? missionRounds(config, key))} disabled={!mission.enabled} onChange={(event) => setMission(key, { rounds: toNumber(event.target.value) })} />
-                    ) : <span className="text-center text-[var(--muted)]">—</span>}
+                    ) : <span className="text-center text-[var(--muted)] font-medium">—</span>}
                     <div className="relative">
                       <input type="number" min={1} aria-label={`${t("missionTarget")} ${ta(`missionNames.${key}`)}`} className={`${inputClass} ${numberInput} pl-2 pr-9`} value={show(mission.target)} disabled={!mission.enabled} onChange={(event) => setMission(key, { target: toNumber(event.target.value) })} />
-                      <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] text-[var(--muted)]">{t(missionUnit(key))}</span>
+                      <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[12px] text-[var(--muted)] font-medium">{t(missionUnit(key))}</span>
                     </div>
                     <input type="number" min={0} aria-label={`${t("missionBonus")} ${ta(`missionNames.${key}`)}`} className={`${inputClass} ${numberInput}`} value={show(mission.bonus)} disabled={!mission.enabled} onChange={(event) => setMission(key, { bonus: toNumber(event.target.value) })} />
                   </div>
                 );
               })}
-              <p className="pt-1 text-[11px] text-[var(--muted)]">💡 {t("missionRoundsHint")}</p>
+              <p className="pt-1 text-[13px] text-[var(--muted)] font-medium">💡 {t("missionRoundsHint")}</p>
             </div>
           </div>
 
@@ -115,7 +115,7 @@ export function GamificationSettings({ onSaved }: { onSaved?: () => void }) {
             <div className="space-y-1.5">
               {RANK_KEYS.map((key, index) => (
                 <label key={key} className="grid grid-cols-[1fr_6.5rem] items-center gap-3 text-xs">
-                  <span className="truncate"><span className="text-[var(--muted)]">Lv.{index + 1}</span> {ta(`ranks.${key}`)}</span>
+                  <span className="truncate"><span className="text-[var(--muted)] font-medium">Lv.{index + 1}</span> {ta(`ranks.${key}`)}</span>
                   <input
                     type="number" min={0} aria-label={`${t("rankMin")} ${ta(`ranks.${key}`)}`} className={`${inputClass} ${numberInput}`}
                     value={show(config.rankPoints[index])} disabled={index === 0}

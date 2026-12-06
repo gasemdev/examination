@@ -75,7 +75,7 @@ function ConfirmDialog({ options, onClose }: { options: ConfirmOptions; onClose:
           <span className={`text-2xl ${danger ? "text-[var(--danger)]" : "text-[var(--primary-bright)]"}`}>{danger ? <ExclamationCircleFilled /> : <QuestionCircleFilled />}</span>
           <div className="min-w-0 flex-1">
             <h2 id="confirm-title" className="text-lg font-bold">{options.title ?? t("confirmTitle")}</h2>
-            <div id="confirm-message" className="mt-2 text-sm text-[var(--muted)]">{options.message}</div>
+            <div id="confirm-message" className="mt-2 text-sm text-[var(--muted)] font-medium">{options.message}</div>
           </div>
         </div>
         <div className="mt-6 flex justify-end gap-3">

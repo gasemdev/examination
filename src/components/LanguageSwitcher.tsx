@@ -20,7 +20,7 @@ export function LanguageSwitcher() {
   }
 
   return (
-    <label className="relative flex items-center text-xs text-[var(--muted)]">
+    <label className="relative flex items-center text-xs text-[var(--muted)] font-medium">
       <span className="sr-only">Language</span>
       {/* ซ่อนลูกศรของเบราว์เซอร์ (ชิดขอบเกินไป) แล้ววาดลูกศรเองโดยเว้นระยะจากขอบ */}
       <select
@@ -32,7 +32,7 @@ export function LanguageSwitcher() {
           <option key={item} value={item}>{item.toUpperCase()}</option>
         ))}
       </select>
-      <DownOutlined aria-hidden className="pointer-events-none absolute right-2.5 text-[9px] text-[var(--muted)]" />
+      <DownOutlined aria-hidden className="pointer-events-none absolute right-2.5 text-[11px] text-[var(--muted)] font-medium" />
     </label>
   );
 }
