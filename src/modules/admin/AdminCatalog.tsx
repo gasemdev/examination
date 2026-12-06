@@ -128,7 +128,7 @@ function ExamEditor({ exam, subjects, onClose, onSaved }: { exam: Exam | "new"; 
   function save() {
     const body = { ...values, duration: values.duration ? Number(values.duration) : null };
     const problem = check.first(check.required(values.title, t("exams.name")), check.positiveInt(values.duration, t("exams.durationField")));
-    void form.submit(() => (isNew ? sendAdmin("POST", "exams", body) : sendAdmin("PATCH", `exams/${exam.id}`, body)), onSaved, t(isNew ? "toast.created" : "toast.updated"), problem);
+    void form.submit(() => (isNew ? sendAdmin("POST", "exams", body) : sendAdmin("PATCH", `exams/${exam.id}`, body)), onSaved, t(isNew ? "toast.created" : "toast.updated", { what: t("toast.what.exam"), name: values.title.trim() }), problem);
   }
 
   return (
@@ -172,7 +172,7 @@ function SubjectEditor({ subject, onClose, onSaved }: { subject: Subject | "new"
 
   function save() {
     const problem = check.required(values.name, t("subjects.name"));
-    void form.submit(() => (isNew ? sendAdmin("POST", "subjects", values) : sendAdmin("PATCH", `subjects/${subject.id}`, values)), onSaved, t(isNew ? "toast.created" : "toast.updated"), problem);
+    void form.submit(() => (isNew ? sendAdmin("POST", "subjects", values) : sendAdmin("PATCH", `subjects/${subject.id}`, values)), onSaved, t(isNew ? "toast.created" : "toast.updated", { what: t("toast.what.subject"), name: values.name.trim() }), problem);
   }
 
   return (

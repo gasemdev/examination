@@ -76,7 +76,14 @@
     "resetPending": "Your new password is saved. The account is still awaiting approval, so you can log in once it's approved.",
     "accountRejected": "This account was not approved by an administrator. If you think this is a mistake, please contact an administrator.",
     "privacyLink": "Privacy Policy",
-    "termsLink": "Terms of Service"
+    "termsLink": "Terms of Service",
+    "chooseTrack": "Exam track",
+    "chooseTrackHint": "Your account shows only this track's exams (an admin can add more tracks later)",
+    "pickTrack": "Please choose your exam track",
+    "demoTrackTitle": "Choose your exam track",
+    "demoTrackHint": "The demo account shows only the chosen track's exams",
+    "demoStarting": "Preparing your demo account...",
+    "cancel": "Cancel"
   },
   "dashboard": {
     "subjectOrderedNote": "Ordered by subject",
@@ -224,7 +231,8 @@
     "rankBadgeHint": "Missions",
     "rankBadgeAria": "Rank {rank}, {points} total points. Open missions",
     "badgeShowcase": "Mission badges earned repeatedly",
-    "badgeShowcaseTitle": "{mission}: completed in {weeks} weeks · open missions"
+    "badgeShowcaseTitle": "{mission}: completed in {weeks} weeks · open missions",
+    "trackLockedHint": "Your account's track. Contact an admin for other tracks"
   },
   "exam": {
     "awayWarning": "If you leave the exam for more than {minutes} minutes, your answers are submitted and scored automatically",
@@ -560,7 +568,14 @@
       "confirmReject": "Reject {name}? They won't be able to log in. The account stays in the list marked as rejected (you can change it to approved later).",
       "rejected": "Rejected {name}",
       "rejectedStatus": "Rejected",
-      "changeToApprove": "Change to approved"
+      "changeToApprove": "Change to approved",
+      "examTracks": "Visible exam tracks",
+      "trackAdministration": "Administration",
+      "trackForensic": "Forensic",
+      "trackOperations": "Operations",
+      "trackAllHint": "No track selected = sees all tracks",
+      "examTracksHint": "The student sees only exams of the checked tracks (multiple allowed)",
+      "trackAll": "All tracks"
     },
     "admins": {
       "add": "Add admin",
@@ -568,11 +583,19 @@
       "confirmDelete": "Delete admin {name}? This account will no longer be able to sign in."
     },
     "toast": {
-      "created": "Added successfully",
-      "updated": "Changes saved",
+      "created": "Added {what} {name}",
+      "updated": "Saved changes to {what} {name}",
       "deleted": "Deleted {name}",
       "activated": "Question {name} enabled",
-      "deactivated": "Question {name} disabled"
+      "deactivated": "Question {name} disabled",
+      "tracks": "Sees exams: {tracks}",
+      "what": {
+        "exam": "exam set",
+        "subject": "subject",
+        "question": "question",
+        "student": "student",
+        "admin": "admin"
+      }
     },
     "deleteTitle": "Confirm delete",
     "validation": {

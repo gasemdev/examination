@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
+import { EXAM_TRACKS } from "@/lib/exam-tracks";
 
 import { getExamSchedule, getWeeklyGoal, last7Days, MAX_WEEKLY_GOAL, setExamSchedule, setWeeklyGoal, thaiDayStart, weeklyProgress } from "@/lib/activity";
 import { attemptTitle } from "@/lib/attempt-questions";
@@ -91,6 +92,8 @@ const userSchema = z.object({
   /** จำกัดชุดข้อสอบของนักเรียน: true = ทำได้เฉพาะ examIds */
   examAccessRestricted: z.boolean().default(false),
   examIds: z.array(z.number().int().positive()).default([]),
+  /** สายที่นักเรียนเห็นได้ (เลือกได้หลายสาย) ว่าง = ทุกสาย / ไม่ส่งมา = ไม่เปลี่ยน */
+  examTracks: z.array(z.enum(EXAM_TRACKS)).optional(),
 });
 
 /** ชื่อช่องสำหรับข้อความ error จาก zod (ฟอร์มฝั่งหน้าเว็บตรวจก่อนอยู่แล้ว อันนี้เป็นด่านสุดท้าย) */
@@ -664,7 +667,7 @@ const deleteSubject: Handler = async ({ id }) => {
 // ---------- users (นักเรียนและผู้ดูแลแยกรายการกัน ประเภทบัญชีกำหนดตอนสร้าง) ----------
 
 const userListSelect = {
-  id: true, name: true, nameEn: true, email: true, username: true, createdAt: true, approvedAt: true, rejectedAt: true, examAccessRestricted: true,
+  id: true, name: true, nameEn: true, email: true, username: true, createdAt: true, approvedAt: true, rejectedAt: true, examAccessRestricted: true, examTracks: true,
   googleId: true, passwordHash: true, demoExpiresAt: true, demoUpgradeAt: true,
   examAccess: { where: { exam: LIVE }, select: { examId: true } },
   attempts: { where: { completedAt: { not: null } }, select: { score: true, completedAt: true } },
@@ -727,14 +730,14 @@ const listUsers: Handler = async ({ request }) => {
 const createUser: Handler = async ({ request }) => {
   const body = await parseBody(request, userSchema);
   if ("error" in body) return body.error;
-  const { password, examAccessRestricted, examIds, ...data } = body.data;
+  const { password, examAccessRestricted, examIds, examTracks, ...data } = body.data;
   if (!password) return fail("กรุณาตั้งรหัสผ่านอย่างน้อย 6 ตัวอักษร");
   if (await userInTrash(data.email, data.username)) return inTrash("อีเมลหรือ Username ");
   const access = examAccessData(data.role, examAccessRestricted, examIds);
   if ("error" in access) return access.error;
   // บัญชีที่แอดมินสร้างอนุมัติแล้วทันที
   const user = await prisma.user.create({
-    data: { ...data, name: data.name || null, nameEn: data.nameEn || null, passwordHash: await hashPassword(password), approvedAt: new Date(), examAccessRestricted: access.restricted, examAccess: { create: access.examIds.map((examId) => ({ examId })) } },
+    data: { ...data, name: data.name || null, nameEn: data.nameEn || null, passwordHash: await hashPassword(password), approvedAt: new Date(), examTracks: data.role === "STUDENT" ? [...new Set(examTracks ?? [])] : [], examAccessRestricted: access.restricted, examAccess: { create: access.examIds.map((examId) => ({ examId })) } },
   });
   return json({ id: user.id }, 201);
 };
@@ -742,7 +745,7 @@ const createUser: Handler = async ({ request }) => {
 const updateUser: Handler = async ({ id, request, admin }) => {
   const body = await parseBody(request, userSchema);
   if ("error" in body) return body.error;
-  const { password, name, nameEn, email, username, examAccessRestricted, examIds } = body.data;
+  const { password, name, nameEn, email, username, examAccessRestricted, examIds, examTracks } = body.data;
   if (await userInTrash(email, username, id!)) return inTrash("อีเมลหรือ Username ");
   const existing = await prisma.user.findUnique({ where: { id: id!, ...LIVE }, select: { role: true, approvedAt: true } });
   if (!existing) return fail("ไม่พบผู้ใช้", 404);
@@ -752,7 +755,7 @@ const updateUser: Handler = async ({ id, request, admin }) => {
   await prisma.$transaction(async (tx) => {
     await tx.user.update({
       where: { id: id! },
-      data: { name: name || null, nameEn: nameEn || null, email, username, examAccessRestricted: access.restricted, ...(password ? { passwordHash: await hashPassword(password) } : {}) },
+      data: { name: name || null, nameEn: nameEn || null, email, username, examAccessRestricted: access.restricted, ...(examTracks !== undefined && existing.role === "STUDENT" ? { examTracks: [...new Set(examTracks)] } : {}), ...(password ? { passwordHash: await hashPassword(password) } : {}) },
     });
     await tx.userExamAccess.deleteMany({ where: { userId: id! } });
     if (access.examIds.length > 0) await tx.userExamAccess.createMany({ data: access.examIds.map((examId) => ({ userId: id!, examId })) });

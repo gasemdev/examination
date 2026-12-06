@@ -154,7 +154,7 @@ function QuestionEditor({ id, subjects, exams, onClose, onSaved }: { id: number 
       values.choices.length < 2 || values.choices.length > 6 ? check.message("choiceCount") : null,
       correctCount !== 1 ? check.message("oneCorrect") : null,
     );
-    void form.submit(() => (id === "new" ? sendAdmin("POST", "questions", values) : sendAdmin("PATCH", `questions/${id}`, values)), onSaved, t(id === "new" ? "toast.created" : "toast.updated"), problem);
+    void form.submit(() => (id === "new" ? sendAdmin("POST", "questions", values) : sendAdmin("PATCH", `questions/${id}`, values)), onSaved, t(id === "new" ? "toast.created" : "toast.updated", { what: t("toast.what.question"), name: id === "new" ? `“${values.question.trim().slice(0, 40)}${values.question.trim().length > 40 ? "…" : ""}”` : `#${id}` }), problem);
   }
 
   return (

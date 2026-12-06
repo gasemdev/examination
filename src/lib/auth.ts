@@ -4,6 +4,7 @@ import { promisify } from "node:util";
 import { cookies } from "next/headers";
 
 import { prisma } from "@/lib/prisma";
+import type { ExamTrack } from "@/modules/dashboard/types/dashboard.types";
 
 const scryptAsync = promisify(scrypt);
 const sessionCookie = "examio_session";
@@ -27,6 +28,8 @@ export type AuthUser = {
   demoExpiresAt: string | null;
   /** บัญชีทดลองที่ส่งคำขอสมัครเป็นนักเรียนจริงแล้ว รอแอดมินอนุมัติ */
   demoUpgradePending: boolean;
+  /** สายที่เห็นได้ (เลือกตอนสมัคร/เริ่มทดลอง แอดมินเพิ่ม/เปลี่ยนได้) ว่าง = ทุกสาย */
+  examTracks: ExamTrack[];
 };
 
 /** บัญชีแม่แบบของบัญชีทดลองจาก prisma/seed.ts: บัญชีทดลองที่สร้างใหม่ได้สิทธิ์ชุดข้อสอบตามบัญชีนี้ */
@@ -42,6 +45,7 @@ export function toAuthUser(user: {
   passwordHash: string | null;
   demoExpiresAt?: Date | null;
   demoUpgradeAt?: Date | null;
+  examTracks?: ExamTrack[];
 }): AuthUser {
   return {
     id: user.id,
@@ -54,6 +58,7 @@ export function toAuthUser(user: {
     isDemo: user.email === DEMO_EMAIL || Boolean(user.demoExpiresAt),
     demoExpiresAt: user.demoExpiresAt?.toISOString() ?? null,
     demoUpgradePending: Boolean(user.demoExpiresAt && user.demoUpgradeAt),
+    examTracks: user.examTracks ?? [],
   };
 }
 

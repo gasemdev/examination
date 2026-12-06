@@ -8,6 +8,8 @@ import Link from "next/link";
 import { useAuth } from "@/auth/useAuth";
 import { demoLogin, googleLoginUrl, login, register } from "@/services/auth";
 import { ErrorBox, ForgotPasswordForm, ResetPasswordForm, fieldBase, fieldClass, submitClass } from "@/modules/auth/PasswordResetForms";
+import { DemoTrackDialog, TrackChoiceGrid } from "@/modules/auth/TrackChoice";
+import type { ExamTrack } from "@/modules/dashboard/types/dashboard.types";
 import type { AuthUser } from "@/auth/types";
 import { HttpError } from "@/services/http";
 import { useLocale, useTranslations } from "next-intl";
@@ -69,6 +71,10 @@ function LoginContent() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [registration, setRegistration] = useState({ name: "", nameEn: "", email: "", username: "", confirm: "" });
+  // สายที่จะสอบ (บังคับเลือกตอนสมัคร): บัญชีเห็นเฉพาะข้อสอบของสายนี้ แอดมินเพิ่ม/เปลี่ยนให้ภายหลังได้
+  const [examTrack, setExamTrack] = useState<ExamTrack | null>(null);
+  // ทดลองใช้งาน: เปิดหน้าต่างเลือกสายก่อนสร้างบัญชีทดลอง
+  const [demoPicking, setDemoPicking] = useState(false);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   // ตัวเลขรวมของระบบจากฐานข้อมูลจริง (ผู้ใช้ ชุดข้อสอบ รอบที่ทำ ฯลฯ)
@@ -113,13 +119,20 @@ function LoginContent() {
     router.replace(next || homePath(signedIn, locale));
   }
 
-  async function handleDemo() {
+  function handleDemo() {
+    if (submitting) return;
+    setError("");
+    setDemoPicking(true);
+  }
+
+  async function startDemo(track: ExamTrack) {
     if (submitting) return;
     setError("");
     setSubmitting(true);
     try {
-      finishLogin((await demoLogin()).user);
+      finishLogin((await demoLogin(track)).user);
     } catch {
+      setDemoPicking(false);
       setError(t("demoFailed"));
       if (!showLoginForm) router.push(`/${locale}/login?mode=form`);
     } finally {
@@ -135,16 +148,18 @@ function LoginContent() {
       : !USERNAME_PATTERN.test(registration.username.trim()) ? t("invalidUsername")
       : password.length < 6 ? t("passwordTooShort")
       : password !== registration.confirm ? t("passwordMismatch")
+      : !examTrack ? t("pickTrack")
       : "";
     setError(validation);
-    if (validation) return;
+    if (validation || !examTrack) return;
     setSubmitting(true);
     try {
-      await register({ name: registration.name.trim(), nameEn: registration.nameEn.trim(), email: registration.email.trim(), username: registration.username.trim(), password });
+      await register({ name: registration.name.trim(), nameEn: registration.nameEn.trim(), email: registration.email.trim(), username: registration.username.trim(), password, examTrack });
       // สมัครแล้วต้องรอแอดมินอนุมัติ: กลับไปหน้าเข้าสู่ระบบพร้อมข้อความแจ้ง
       setIdentifier(registration.email.trim());
       setPassword("");
       setRegistration({ name: "", nameEn: "", email: "", username: "", confirm: "" });
+      setExamTrack(null);
       router.replace(`/${locale}/login?mode=form&notice=registered`);
     } catch (submitError) {
       const status = submitError instanceof HttpError ? submitError.status : 0;
@@ -199,6 +214,11 @@ function LoginContent() {
               <label className="block text-xs font-semibold">{t("newPassword")}<span className="relative mt-2 block"><input required type={showPassword ? "text" : "password"} autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} className={`${fieldBase} pr-11`} placeholder={t("newPasswordPlaceholder")} />{passwordToggle}</span></label>
               <label className="block text-xs font-semibold">{t("confirmPassword")}<input required type={showPassword ? "text" : "password"} autoComplete="new-password" value={registration.confirm} onChange={(event) => setRegistration((current) => ({ ...current, confirm: event.target.value }))} className={fieldClass} placeholder={t("confirmPasswordPlaceholder")} /></label>
               </div>
+              <div>
+                <p className="text-xs font-semibold">{t("chooseTrack")}</p>
+                <p className="mb-2 mt-0.5 text-[10px] text-[var(--muted)]">{t("chooseTrackHint")}</p>
+                <TrackChoiceGrid value={examTrack} onChange={setExamTrack} />
+              </div>
               {errorBox}
               {submitButton(t("registerSubmit"), t("registering"))}
             </form>
@@ -235,6 +255,7 @@ function LoginContent() {
           <Link href={`/${locale}/login`} className="mt-2 block text-center text-xs font-semibold text-[var(--muted)] transition hover:text-[var(--foreground)]">{t("backHome")}</Link>
           <LegalLinks locale={locale} privacy={t("privacyLink")} terms={t("termsLink")} />
         </section>
+        {demoPicking ? <DemoTrackDialog onPick={(track) => void startDemo(track)} onClose={() => setDemoPicking(false)} busy={submitting} /> : null}
       </main>
     );
   }
@@ -296,6 +317,7 @@ function LoginContent() {
         <LegalLinks locale={locale} privacy={landing("privacyLink")} terms={landing("termsLink")} />
 
       </section>
+      {demoPicking ? <DemoTrackDialog onPick={(track) => void startDemo(track)} onClose={() => setDemoPicking(false)} busy={submitting} /> : null}
     </main>
   );
 }

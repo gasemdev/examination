@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { EXAM_TRACKS } from "@/lib/exam-tracks";
+import type { ExamTrack } from "@/modules/dashboard/types/dashboard.types";
 
 import { useAuth } from "@/auth/useAuth";
 import { ListPagination, usePageState } from "@/components/ui/Pagination";
@@ -24,7 +26,11 @@ type User = {
   demoUpgrade: boolean; demoExpiresAt: string | null;
   /** จำกัดชุดข้อสอบ: ทำได้เฉพาะ examIds */
   examAccessRestricted: boolean; examIds: number[];
+  /** สายที่นักเรียนเห็นได้ ว่าง = ทุกสาย */
+  examTracks: ExamTrack[];
 };
+
+const TRACK_LABEL_KEYS: Record<ExamTrack, string> = { ADMINISTRATION: "trackAdministration", FORENSIC: "trackForensic", OPERATIONS: "trackOperations" };
 
 type ExamOption = { id: number; title: string };
 
@@ -112,6 +118,7 @@ export function AdminUsers({ role }: { role: Role }) {
                       {user.isDemo ? <Chip tone="primary">{t("users.demo")}</Chip> : null}
                       {user.demoUpgrade && user.demoExpiresAt ? <Chip tone="primary">{t("users.demoUpgrade", { date: formatDate(user.demoExpiresAt, locale) })}</Chip> : null}
                       {user.viaGoogle ? <Chip>Google{user.hasPassword ? "" : ` · ${t("users.noPassword")}`}</Chip> : null}
+                      {user.examTracks.map((track) => <Chip key={track}>{t(`users.${TRACK_LABEL_KEYS[track]}`)}</Chip>)}
                       {user.examAccessRestricted ? <Chip tone="danger">{t("users.restrictedSets", { count: user.examIds.length })}</Chip> : null}
                     </div>
                   )}
@@ -161,6 +168,7 @@ function UserEditor({ user, role, onClose, onSaved }: { user: User | "new"; role
     password: "",
     examAccessRestricted: isNew ? false : user.examAccessRestricted,
     examIds: isNew ? [] : user.examIds,
+    examTracks: isNew ? [] : user.examTracks,
   });
   const isStudent = role === "STUDENT";
   const exams = useAdminData<ExamOption[]>(isStudent ? "exams" : null).data;
@@ -177,7 +185,11 @@ function UserEditor({ user, role, onClose, onSaved }: { user: User | "new"; role
       values.password ? check.minLength(values.password, 6, t("users.password")) : null,
       isStudent && values.examAccessRestricted && values.examIds.length === 0 ? t("users.pickSet") : null,
     );
-    void form.submit(() => (isNew ? sendAdmin("POST", "users", { ...values, role }) : sendAdmin("PATCH", `users/${user.id}`, values)), onSaved, t(isNew ? "toast.created" : "toast.updated"), problem);
+    // แจ้งให้ชัดว่าบันทึกบัญชีไหน และนักเรียนเห็นข้อสอบสายไหน
+    const name = values.name.trim() || values.email.trim();
+    const tracks = values.examTracks.length ? values.examTracks.map((track) => t(`users.${TRACK_LABEL_KEYS[track]}`)).join(", ") : t("users.trackAll");
+    const message = t(isNew ? "toast.created" : "toast.updated", { what: t(isStudent ? "toast.what.student" : "toast.what.admin"), name }) + (isStudent ? ` · ${t("toast.tracks", { tracks })}` : "");
+    void form.submit(() => (isNew ? sendAdmin("POST", "users", { ...values, role }) : sendAdmin("PATCH", `users/${user.id}`, values)), onSaved, message, problem);
   }
 
   return (
@@ -194,6 +206,21 @@ function UserEditor({ user, role, onClose, onSaved }: { user: User | "new"; role
         <Field label={isNew ? t("users.password") : t("users.newPassword")}><input type="password" autoComplete="new-password" className={inputClass} value={values.password} onChange={(event) => set("password", event.target.value)} /></Field>
       </div>
       <p className="text-xs text-[var(--muted)]">{isNew ? t("users.passwordHint") : t("users.resetHint")}</p>
+      {isStudent ? (
+        <div className="space-y-2 rounded-xl border border-[var(--border)] p-4">
+          {/* สายที่นักเรียนเห็นได้: นักเรียนเลือกเอง 1 สายตอนสมัคร แอดมินเพิ่ม/เปลี่ยนได้ (ไม่ติ๊กเลย = ทุกสาย) */}
+          <p className="text-sm font-semibold">{t("users.examTracks")}</p>
+          <div className="flex flex-wrap gap-2">
+            {EXAM_TRACKS.map((track) => (
+              <label key={track} className="flex items-center gap-2 rounded-lg border border-[var(--border)] px-3 py-2 text-sm">
+                <input type="checkbox" checked={values.examTracks.includes(track)} onChange={() => set("examTracks", values.examTracks.includes(track) ? values.examTracks.filter((item) => item !== track) : EXAM_TRACKS.filter((item) => item === track || values.examTracks.includes(item)))} className="size-4 shrink-0 accent-[var(--primary)]" />
+                {t(`users.${TRACK_LABEL_KEYS[track]}`)}
+              </label>
+            ))}
+          </div>
+          <p className="text-xs text-[var(--muted)]">{values.examTracks.length === 0 ? t("users.trackAllHint") : t("users.examTracksHint")}</p>
+        </div>
+      ) : null}
       {isStudent ? (
         <div className="space-y-3 rounded-xl border border-[var(--border)] p-4">
           <label className="flex items-center gap-2 text-sm font-semibold">

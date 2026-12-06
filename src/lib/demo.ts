@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 
 import { cookies } from "next/headers";
 
-import type { Prisma } from "@prisma/client";
+import type { ExamTrack, Prisma } from "@prisma/client";
 
 import { DEMO_EMAIL, hashToken } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -44,12 +44,13 @@ export async function purgeExpiredDemoUsers() {
  * บัญชีทดลองของผู้เข้าชมคนนี้: ใช้บัญชีเดิมถ้าคุกกี้ยังชี้ไปบัญชีที่ยังไม่หมดอายุ ไม่งั้นสร้างบัญชีใหม่
  * บัญชีใหม่ได้สิทธิ์ชุดข้อสอบเหมือนบัญชีแม่แบบ student@example.com (แอดมินตั้งได้ในแท็บนักเรียน)
  */
-export async function getOrCreateDemoUser() {
+export async function getOrCreateDemoUser(examTrack?: ExamTrack) {
   const cookieStore = await cookies();
   const key = cookieStore.get(demoCookie)?.value;
   if (key) {
     const existing = await prisma.user.findFirst({ where: { demoKeyHash: hashToken(key), demoExpiresAt: { gt: new Date() }, deletedAt: null } });
-    if (existing) return existing;
+    // เลือกสายใหม่ตอนกดทดลองอีกครั้ง = เปลี่ยนสายของบัญชีทดลองนี้
+    if (existing) return examTrack && existing.examTracks.join() !== examTrack ? prisma.user.update({ where: { id: existing.id }, data: { examTracks: [examTrack] } }) : existing;
   }
 
   const template = await prisma.user.findFirst({
@@ -65,6 +66,7 @@ export async function getOrCreateDemoUser() {
       approvedAt: new Date(),
       demoExpiresAt: expiresAt,
       demoKeyHash: hashToken(newKey),
+      examTracks: examTrack ? [examTrack] : [],
       examAccessRestricted: template?.examAccessRestricted ?? false,
       examAccess: { create: template?.examAccess.map(({ examId }) => ({ examId })) ?? [] },
     },

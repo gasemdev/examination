@@ -1,5 +1,6 @@
 import { http } from "@/services/http";
 import type { AuthUser } from "@/auth/types";
+import type { ExamTrack } from "@/modules/dashboard/types/dashboard.types";
 
 type AuthResponse = { user: AuthUser };
 
@@ -22,7 +23,7 @@ export function refresh() {
   return http<AuthResponse>("/api/auth/refresh", { method: "POST" });
 }
 
-export type RegisterInput = { name: string; nameEn?: string; email: string; username: string; password: string };
+export type RegisterInput = { name: string; nameEn?: string; email: string; username: string; password: string; examTrack: ExamTrack };
 
 export function register(input: RegisterInput) {
   return http<{ pending: true }>("/api/auth/register", { method: "POST", body: JSON.stringify(input) });
@@ -53,8 +54,8 @@ export function changePassword(currentPassword: string, newPassword: string) {
 }
 
 /** เข้าใช้ด้วยบัญชีนักเรียนทดลอง */
-export function demoLogin() {
-  return http<AuthResponse>("/api/auth/demo", { method: "POST" });
+export function demoLogin(examTrack?: ExamTrack) {
+  return http<AuthResponse>("/api/auth/demo", { method: "POST", body: JSON.stringify({ examTrack }) });
 }
 
 export type DemoUpgradeInput = { name: string; nameEn?: string; email: string; password: string };

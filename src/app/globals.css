@@ -38,6 +38,8 @@
   --warning-tile: #352711;
   --warning-tile-border: #805921;
   --warning-tile-text: #d2ba8c;
+  --paused-tile: #180c0b;
+  --paused-tile-border: #a83d0f;
 }
 
 :root[data-theme="light"] {
@@ -76,6 +78,8 @@
   --warning-tile: #fdf0dc;
   --warning-tile-border: #ecc78f;
   --warning-tile-text: #87561a;
+  --paused-tile: #fff1e6;
+  --paused-tile-border: #e58a4c;
 }
 
 @theme inline {

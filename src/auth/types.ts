@@ -1,3 +1,5 @@
+import type { ExamTrack } from "@/modules/dashboard/types/dashboard.types";
+
 export type AuthUser = {
   id: number | string;
   email: string;
@@ -12,6 +14,8 @@ export type AuthUser = {
   demoExpiresAt?: string | null;
   /** ส่งคำขอสมัครเป็นนักเรียนจริงแล้ว รอแอดมินอนุมัติ */
   demoUpgradePending?: boolean;
+  /** สายที่เห็นได้ (เลือกตอนสมัคร/เริ่มทดลอง แอดมินเพิ่ม/เปลี่ยนได้) ว่าง = ทุกสาย */
+  examTracks?: ExamTrack[];
 };
 
 export type AuthContextValue = {
