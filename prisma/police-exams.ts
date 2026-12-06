@@ -7,11 +7,12 @@ import type { PrismaClient } from "@prisma/client";
 
 import { policeExamSet1 } from "./data/police-exam-set-1";
 import { policeExamSet2 } from "./data/police-exam-set-2";
+import { policeExamSet3 } from "./data/police-exam-set-3";
 import type { ExamSetData } from "./data/types";
-import { blueprintRank, EXAM_BLUEPRINT } from "../src/lib/exam-blueprint";
+import { blueprintFor, blueprintRank } from "../src/lib/exam-blueprint";
 
 /** เพิ่มชุดใหม่: สร้างไฟล์ใน prisma/data แล้วใส่ไว้ในรายการนี้ */
-export const policeExamSets: ExamSetData[] = [policeExamSet1, policeExamSet2];
+export const policeExamSets: ExamSetData[] = [policeExamSet1, policeExamSet2, policeExamSet3];
 
 
 // สลับตำแหน่งตัวเลือกแบบคงที่ (ผลเหมือนเดิมทุกครั้งสำหรับคำถามเดิม)
@@ -25,14 +26,22 @@ function stableShuffle<T>(items: T[], key: string): T[] {
   return result;
 }
 
-// ทุกชุดต้องมีวิชาและจำนวนข้อตรงตาม EXAM_BLUEPRINT
+/** โครงสร้างข้อสอบของชุด: ทุกสายของชุดต้องใช้โครงสร้างเดียวกัน (ไม่ระบุสาย = โครงสร้างสายอำนวยการ) */
+function setBlueprint(set: ExamSetData) {
+  const blueprints = [...new Set((set.examInfo.tracks.length ? set.examInfo.tracks : ["ADMINISTRATION" as const]).map(blueprintFor))];
+  if (blueprints.length > 1) throw new Error(`${set.examInfo.title}: สายในชุดนี้ใช้โครงสร้างข้อสอบต่างกัน แยกเป็นคนละชุด`);
+  return blueprints[0];
+}
+
+// ทุกชุดต้องมีวิชาและจำนวนข้อตรงตามโครงสร้างของสาย
 function validate(set: ExamSetData) {
   const title = set.examInfo.title;
-  for (const { subject, count } of EXAM_BLUEPRINT) {
+  const blueprint = setBlueprint(set);
+  for (const { subject, count } of blueprint) {
     const actual = set.subjectSets.find((item) => item.name === subject)?.questions.length ?? 0;
     if (actual !== count) throw new Error(`${title}: วิชา${subject} ต้องมี ${count} ข้อ แต่มี ${actual} ข้อ`);
   }
-  const extra = set.subjectSets.filter((item) => blueprintRank(item.name) === EXAM_BLUEPRINT.length);
+  const extra = set.subjectSets.filter((item) => blueprintRank(item.name, blueprint) === blueprint.length);
   if (extra.length > 0) throw new Error(`${title}: มีวิชาที่ไม่อยู่ในโครงสร้างข้อสอบ: ${extra.map((item) => item.name).join(", ")}`);
   for (const subject of set.subjectSets) {
     for (const row of subject.questions) {
@@ -56,7 +65,8 @@ async function seedExamSet(prisma: PrismaClient, set: ExamSetData) {
       let order = 1;
 
       // นำเข้าตามลำดับวิชาของโครงสร้างข้อสอบ ไม่ว่าในไฟล์จะเรียงอย่างไร
-      const orderedSubjects = [...set.subjectSets].sort((a, b) => blueprintRank(a.name) - blueprintRank(b.name));
+      const blueprint = setBlueprint(set);
+      const orderedSubjects = [...set.subjectSets].sort((a, b) => blueprintRank(a.name, blueprint) - blueprintRank(b.name, blueprint));
       for (const subjectSet of orderedSubjects) {
         const subject = await tx.subject.upsert({
           where: { name: subjectSet.name },

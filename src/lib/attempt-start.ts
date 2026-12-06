@@ -3,7 +3,7 @@ import type { ExamAttempt } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { choosePracticeQuestionIds, type PracticeOrder } from "@/lib/attempt-questions";
 import { examAccessWhere } from "@/lib/exam-access";
-import { blueprintCounts, EXAM_BLUEPRINT, EXAM_BLUEPRINT_TOTAL } from "@/lib/exam-blueprint";
+import { blueprintCounts, blueprintFor, EXAM_BLUEPRINT_TOTAL } from "@/lib/exam-blueprint";
 
 export const TRACKS = ["ADMINISTRATION", "FORENSIC", "OPERATIONS"] as const;
 export type Track = (typeof TRACKS)[number];
@@ -122,7 +122,7 @@ export async function startDailyChallenge(userId: number, track: Track): Promise
 }
 
 /**
- * ข้อสอบเสมือนจริงแบบสุ่ม: สอบจริง 150 ข้อตาม EXAM_BLUEPRINT / ฝึกซ้อม practiceCount ข้อ (ค่าเริ่มต้น 10)
+ * ข้อสอบเสมือนจริงแบบสุ่ม: สอบจริง 150 ข้อตามโครงสร้างของสาย (blueprintFor) / ฝึกซ้อม practiceCount ข้อ (ค่าเริ่มต้น 10)
  * แบ่งตามสัดส่วนของโครงสร้าง (blueprintCounts)
  * แต่ละวิชาสุ่มจากทุกชุดในสาย และไม่ให้ข้อซ้ำกับรอบสุ่มก่อนถ้าเลี่ยงได้
  * mode: "EXAM" = สอบจริง จับเวลา / "PRACTICE" = ฝึกซ้อม ไม่จับเวลา
@@ -142,8 +142,9 @@ export async function startRandomExam(
   });
   if (!reference) return { error: "ยังไม่มีข้อสอบในสายนี้", status: 400 };
 
+  const blueprint = blueprintFor(track);
   const subjects = await prisma.subject.findMany({
-    where: { deletedAt: null, name: { in: EXAM_BLUEPRINT.map((item) => item.subject) } },
+    where: { deletedAt: null, name: { in: blueprint.map((item) => item.subject) } },
     select: { id: true, name: true },
   });
   const subjectIdByName = new Map(subjects.map((subject) => [subject.name, subject.id]));
@@ -167,8 +168,8 @@ export async function startRandomExam(
   const recentIds = new Set(lastRandom?.questionIds ?? []);
   // สอบจริง: 150 ข้อตามโครงสร้าง / ฝึกซ้อม: แบ่งจำนวนข้อให้แต่ละวิชาตามสัดส่วนเดียวกัน
   const counts = mode === "EXAM"
-    ? EXAM_BLUEPRINT
-    : blueprintCounts(Math.min(Math.max(practiceCount, 1), EXAM_BLUEPRINT_TOTAL));
+    ? blueprint
+    : blueprintCounts(Math.min(Math.max(practiceCount, 1), EXAM_BLUEPRINT_TOTAL), blueprint);
   const questionIds = counts.flatMap(({ subject, count }) => {
     const subjectId = subjectIdByName.get(subject);
     return subjectId && count > 0 ? pickAvoidingRecent(poolBySubject.get(subjectId) ?? [], recentIds, count) : [];

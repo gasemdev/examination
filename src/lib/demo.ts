@@ -41,22 +41,47 @@ export async function purgeExpiredDemoUsers() {
 }
 
 /**
+ * ชุดข้อสอบที่บัญชีทดลองทำได้: ตามบัญชีแม่แบบ student@example.com (แอดมินตั้งได้ในแท็บนักเรียน)
+ * ถ้าแม่แบบจำกัดชุดไว้แต่ไม่มีชุดของสายที่เลือกเลย ให้ชุดแรกของสายนั้นเพิ่ม (ไม่งั้นเลือกสายนั้นแล้วไม่มีข้อสอบให้ทำ)
+ */
+async function demoExamAccess(examTrack?: ExamTrack) {
+  const template = await prisma.user.findFirst({
+    where: { email: DEMO_EMAIL, deletedAt: null },
+    select: { examAccessRestricted: true, examAccess: { select: { examId: true } } },
+  });
+  if (!template?.examAccessRestricted) return { restricted: false, examIds: [] as number[] };
+  const examIds = template.examAccess.map(({ examId }) => examId);
+  if (examTrack) {
+    const inTrack = { deletedAt: null, questions: { some: {} }, OR: [{ tracks: { has: examTrack } }, { tracks: { isEmpty: true } }] };
+    const hasTrackExam = await prisma.exam.count({ where: { ...inTrack, id: { in: examIds } } });
+    if (!hasTrackExam) {
+      const first = await prisma.exam.findFirst({ where: inTrack, orderBy: [{ createdAt: "asc" }, { id: "asc" }], select: { id: true } });
+      if (first) examIds.push(first.id);
+    }
+  }
+  return { restricted: true, examIds };
+}
+
+/**
  * บัญชีทดลองของผู้เข้าชมคนนี้: ใช้บัญชีเดิมถ้าคุกกี้ยังชี้ไปบัญชีที่ยังไม่หมดอายุ ไม่งั้นสร้างบัญชีใหม่
- * บัญชีใหม่ได้สิทธิ์ชุดข้อสอบเหมือนบัญชีแม่แบบ student@example.com (แอดมินตั้งได้ในแท็บนักเรียน)
+ * examTrack = สายที่เลือกตอนกดทดลอง (เลือกสายใหม่กับบัญชีเดิม = เปลี่ยนสายและสิทธิ์ชุดข้อสอบตามสายใหม่)
  */
 export async function getOrCreateDemoUser(examTrack?: ExamTrack) {
   const cookieStore = await cookies();
   const key = cookieStore.get(demoCookie)?.value;
   if (key) {
     const existing = await prisma.user.findFirst({ where: { demoKeyHash: hashToken(key), demoExpiresAt: { gt: new Date() }, deletedAt: null } });
-    // เลือกสายใหม่ตอนกดทดลองอีกครั้ง = เปลี่ยนสายของบัญชีทดลองนี้
-    if (existing) return examTrack && existing.examTracks.join() !== examTrack ? prisma.user.update({ where: { id: existing.id }, data: { examTracks: [examTrack] } }) : existing;
+    if (existing && (!examTrack || existing.examTracks.join() === examTrack)) return existing;
+    if (existing && examTrack) {
+      const access = await demoExamAccess(examTrack);
+      return prisma.user.update({
+        where: { id: existing.id },
+        data: { examTracks: [examTrack], examAccessRestricted: access.restricted, examAccess: { deleteMany: {}, create: access.examIds.map((examId) => ({ examId })) } },
+      });
+    }
   }
 
-  const template = await prisma.user.findFirst({
-    where: { email: DEMO_EMAIL, deletedAt: null },
-    select: { examAccessRestricted: true, examAccess: { select: { examId: true } } },
-  });
+  const access = await demoExamAccess(examTrack);
   const newKey = randomBytes(32).toString("base64url");
   const expiresAt = new Date(Date.now() + DEMO_TTL_MS);
   const user = await prisma.user.create({
@@ -67,8 +92,8 @@ export async function getOrCreateDemoUser(examTrack?: ExamTrack) {
       demoExpiresAt: expiresAt,
       demoKeyHash: hashToken(newKey),
       examTracks: examTrack ? [examTrack] : [],
-      examAccessRestricted: template?.examAccessRestricted ?? false,
-      examAccess: { create: template?.examAccess.map(({ examId }) => ({ examId })) ?? [] },
+      examAccessRestricted: access.restricted,
+      examAccess: { create: access.examIds.map((examId) => ({ examId })) },
     },
   });
   cookieStore.set(demoCookie, newKey, {

@@ -107,12 +107,12 @@ export function AdminUsers({ role }: { role: Role }) {
         {!rows ? <TableState error={!!error}>{error ?? t("loading")}</TableState> : rows.length === 0 ? <TableState>{t("empty")}</TableState> : (
           <ul className="divide-y divide-[var(--border)]">
             {rows.map((user) => (
-              <li key={user.id} className={`grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 px-5 py-4 text-sm lg:px-6 ${columns}`}>
+              <li key={user.id} className={`grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5 px-4 py-2.5 text-sm lg:px-6 ${columns}`}>
                 <div className="min-w-0">
                   <p className="truncate font-semibold">{isAdminList ? localizedName(user, locale) ?? "—" : <button type="button" className="truncate text-left hover:text-[var(--primary-bright)] hover:underline" onClick={() => setViewing(user.id)}>{localizedName(user, locale) ?? "—"}</button>}{user.id === currentUserId ? <span className="ml-2 text-xs font-normal text-[var(--muted)]">({t("users.you")})</span> : null}</p>
                   <p className="truncate text-xs text-[var(--muted)]">{user.email}{user.username ? ` · @${user.username}` : ""}</p>
                   {isAdminList ? null : (
-                    <div className="mt-1 flex flex-wrap gap-1.5">
+                    <div className="mt-0.5 flex flex-wrap gap-1">
                       {user.pending ? <Chip tone="warning">{t("users.pending")}</Chip> : null}
                       {user.rejected ? <Chip tone="danger">✕ {t("users.rejectedStatus")}</Chip> : null}
                       {user.isDemo ? <Chip tone="primary">{t("users.demo")}</Chip> : null}
@@ -128,7 +128,7 @@ export function AdminUsers({ role }: { role: Role }) {
                   <span className="hidden text-right lg:block">{user.averageScore === null ? "—" : `${user.averageScore}%`}</span>
                   <span className="hidden text-xs text-[var(--muted)] lg:block">{formatDate(user.lastActiveAt, locale)}</span>
                 </>}
-                <div className="col-span-2 flex justify-end gap-2 lg:col-span-1">
+                <div className="col-span-2 flex justify-end gap-1.5 sm:col-span-1">
                   {user.rejected ? <>
                     {/* ไม่อนุมัติแล้ว: เปลี่ยนใจเป็นอนุมัติได้ หรือลบออกจากรายการ */}
                     <button type="button" className="whitespace-nowrap rounded-xl border border-[#3c9632] px-3 py-1.5 text-xs font-semibold text-[#46ad3a] transition hover:bg-[#3c9632] hover:text-white" onClick={() => approve(user)}>↺ {t("users.changeToApprove")}</button>
