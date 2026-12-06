@@ -31,7 +31,8 @@ export function PortalGuard({ children, adminOnly = false }: { children: React.R
   useEffect(() => {
     if (initialized && !user) {
       const loginPath = getLoginPath(pathname);
-      const target = pathname === "/"
+      // หน้าแรก (/, /th, /en) ไปหน้า landing ไม่ใส่ next (มี next หน้า login จะเปิดฟอร์มทันที)
+      const target = pathname === "/" || pathname === loginPath.replace(/\/login$/, "")
         ? loginPath
         : `${loginPath}?next=${encodeURIComponent(pathname)}`;
       window.location.replace(target);

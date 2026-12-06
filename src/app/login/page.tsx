@@ -83,9 +83,13 @@ function LoginContent() {
   const formatCount = (value: number | undefined) => (value === undefined ? "–" : value.toLocaleString(locale === "th" ? "th-TH" : "en-US"));
   const formatHours = (minutes: number | undefined) => String(Math.round(((minutes ?? 180) / 60) * 10) / 10);
 
+  // next ที่ชี้ไปหน้าแรกหรือหน้า login เองไม่มีประโยชน์ ตัดทิ้ง (ไม่งั้นจะเปิดฟอร์มแทนหน้า landing)
+  const rawNext = searchParams.get("next");
+  const next = rawNext && !/^\/((th|en)\/?)?$/.test(rawNext) && !/^\/((th|en)\/)?login(\/|\?|$)/.test(rawNext) ? rawNext : null;
+
   useEffect(() => {
-    if (initialized && user) router.replace(searchParams.get("next") || homePath(user, locale));
-  }, [initialized, locale, router, searchParams, user]);
+    if (initialized && user) router.replace(next || homePath(user, locale));
+  }, [initialized, locale, next, router, user]);
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -106,7 +110,7 @@ function LoginContent() {
   // เข้าสู่ระบบสำเร็จ (ทุกวิธี): ไปหน้าที่ขอไว้ หรือหน้าแรกตามบทบาท
   function finishLogin(signedIn: AuthUser) {
     setUser(signedIn);
-    router.replace(searchParams.get("next") || homePath(signedIn, locale));
+    router.replace(next || homePath(signedIn, locale));
   }
 
   async function handleDemo() {
@@ -154,11 +158,10 @@ function LoginContent() {
   const isRegister = mode === "register";
   const resetToken = mode === "reset" ? searchParams.get("token") : null;
   const isForgot = mode === "forgot" || (mode === "reset" && !resetToken);
-  const showLoginForm = isRegister || isForgot || resetToken !== null || mode === "form" || searchParams.has("next");
+  const showLoginForm = isRegister || isForgot || resetToken !== null || mode === "form" || next !== null;
   // สลับระหว่างเข้าสู่ระบบ / สมัคร โดยคง next ไว้ และล้างข้อความ error
   const switchMode = (target: "form" | "register" | "forgot") => {
     const params = new URLSearchParams({ mode: target });
-    const next = searchParams.get("next");
     if (next) params.set("next", next);
     setError("");
     setPassword("");
@@ -167,7 +170,7 @@ function LoginContent() {
   const googleError = GOOGLE_ERRORS[searchParams.get("error") ?? ""];
   const shownError = error || (googleError ? t(googleError) : "");
   const notice = searchParams.get("notice") === "registered" ? t("registeredPending") : searchParams.get("notice") === "reset" ? t("resetPending") : "";
-  const googleHref = googleLoginUrl(locale, searchParams.get("next"));
+  const googleHref = googleLoginUrl(locale, next);
 
   if (showLoginForm) {
     const passwordToggle = <button type="button" onClick={() => setShowPassword((visible) => !visible)} aria-label={showPassword ? t("hidePassword") : t("showPassword")} aria-pressed={showPassword} title={showPassword ? t("hidePassword") : t("showPassword")} className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-r-lg text-base text-[var(--muted)] transition hover:text-[var(--foreground)] focus-visible:text-[var(--foreground)] focus-visible:outline-none">{showPassword ? <EyeInvisibleOutlined /> : <EyeOutlined />}</button>;
